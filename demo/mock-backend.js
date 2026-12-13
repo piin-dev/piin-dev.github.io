@@ -141,6 +141,18 @@
 ## Triage Queue
 - [x] Reproduce Nginx 60s SSE timeout & document proxy_buffering off
 - [ ] Add Tailscale Serve quick-check tip to Docs`
+    }],
+    ['bod-sqlite-bench', {
+      name: 'bod-sqlite-bench',
+      project: 'Piin',
+      topic: 'Archived task sub-room: 100k-row SQLite WAL benchmark',
+      autonomy: 'autonomous',
+      lead_agent: 'codex',
+      board_rev: 1,
+      board_updated_by: 'codex',
+      board_updated_at: nowIso(-1440),
+      archived_at: nowIso(-60),
+      board: `# SQLite WAL Benchmark (Archived)\n\n- **Outcome**: Settled on single-conn WAL + 64 MiB journal cap; summary posted back to #bod.`
     }]
   ]);
 
@@ -235,14 +247,14 @@
     const last = rms[rms.length - 1];
     const open = rms.filter(m => m.kind === 'ask_human' && !m.resolved_at).length;
     const cursor = demoCursors.get(r.name) || 0;
-    const unread = rms.filter(m => m.id > cursor && m.author !== 'owner').length;
-    const activeAgents = presence
+    const unread = r.archived_at ? 0 : rms.filter(m => m.id > cursor && m.author !== 'owner').length;
+    const activeAgents = r.archived_at ? [] : presence
       .filter(p => p.role === 'agent' && (p.rooms || []).some(pat => pat === '*' || pat === r.name));
     return {
       ...r,
       parent: findParent(r.name),
-      can_board: true,
-      read_only: false,
+      can_board: !r.archived_at,
+      read_only: Boolean(r.archived_at),
       active_agents: activeAgents,
       last_message_id: last ? last.id : 0,
       last_message_at: last ? last.created_at : r.board_updated_at,
@@ -251,16 +263,20 @@
     };
   }
   function openQuestions() {
-    return messages.filter(m => m.kind === 'ask_human' && !m.resolved_at).slice().reverse();
+    return messages.filter(m => {
+      const rm = rooms.get(m.room);
+      return rm && !rm.archived_at && m.kind === 'ask_human' && !m.resolved_at;
+    }).slice().reverse();
   }
-  function listRoomSummaries() {
+  function listRoomSummaries(includeArchived = false) {
     return Array.from(rooms.values())
+      .filter(r => includeArchived || !r.archived_at)
       .map(roomSummary)
       .sort((a, b) => (b.last_message_id - a.last_message_id) || a.name.localeCompare(b.name));
   }
 
   const jsonRes = (obj, status = 200) =>
-    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'X-Piin-Version': '0.5.1' } });
+    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'X-Piin-Version': '0.6.0' } });
 
   const realFetch = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
@@ -277,7 +293,7 @@
         role: 'human',
         rooms: ['*'],
         perms: ['read', 'post', 'board', 'admin'],
-        server_version: '0.5.1'
+        server_version: '0.6.0'
       });
     }
 
@@ -308,11 +324,12 @@
 
     if (p === '/api/rooms' && method === 'GET') {
       const inc = new Set(String(u.searchParams.get('include') || '').split(',').map(s => s.trim()).filter(Boolean));
+      const incArch = u.searchParams.get('include_archived') === '1' || u.searchParams.get('include_archived') === 'true';
       const out = {
-        server_version: '0.5.1',
+        server_version: '0.6.0',
         me_role: 'human',
         my_rooms: ['*'],
-        rooms: listRoomSummaries()
+        rooms: listRoomSummaries(incArch)
       };
       if (inc.size === 0 || inc.has('presence')) out.presence = presence;
       if (inc.size === 0 || inc.has('open_questions')) out.open_questions = openQuestions();
@@ -336,14 +353,23 @@
     }
 
     if (p === '/api/overview' && method === 'GET') {
+      const activeRooms = listRoomSummaries(false);
+      const archivedCount = Array.from(rooms.values()).filter(r => Boolean(r.archived_at)).length;
       const recent_decisions = messages.filter(m => m.kind === 'decision').slice().reverse().slice(0, 8);
-      const recent_media = Array.from(fileMetas.values()).filter(f => f.is_image).slice().reverse();
+      const recent_media = Array.from(fileMetas.values()).filter(f => f.is_image && !f.expired).slice().reverse();
+      const attBytes = Array.from(fileMetas.values()).reduce((s, f) => s + (f.expired ? 0 : (f.size_bytes || 0)), 0);
       return jsonRes({
-        rooms: listRoomSummaries(),
+        rooms: activeRooms,
+        archived_count: archivedCount,
         presence,
         open_questions: openQuestions(),
         recent_decisions,
-        recent_media
+        recent_media,
+        storage: {
+          attachment_bytes: attBytes + 18 * 1024 * 1024,
+          max_storage_bytes: 512 * 1024 * 1024,
+          active_attachments: fileMetas.size
+        }
       });
     }
 
@@ -409,8 +435,8 @@
           messages: list,
           has_more: hasMore,
           board_changed: true,
-          can_post: true,
-          can_board: true,
+          can_post: !r.archived_at,
+          can_board: !r.archived_at,
           members
         });
       }
@@ -556,15 +582,56 @@
       }
     }
 
+    const roomArchive = p.match(/^\/api\/rooms\/([^/]+)\/archive$/);
+    if (roomArchive && method === 'POST') {
+      const rName = decodeURIComponent(roomArchive[1]);
+      const r = rooms.get(rName);
+      if (!r) return jsonRes({ error: 'room not found' }, 404);
+      const body = JSON.parse(init.body || '{}');
+      const archived = body.archived !== false;
+      if (archived && messages.some(m => m.room === rName && m.kind === 'ask_human' && !m.resolved_at)) {
+        return jsonRes({ error: `room #${rName} has unresolved ask_human questions` }, 409);
+      }
+      r.archived_at = archived ? nowIso(0) : '';
+      const sum = roomSummary(r);
+      emitSSE({ type: 'room', room_info: sum });
+      return jsonRes(sum);
+    }
+
+    const roomClose = p.match(/^\/api\/rooms\/([^/]+)\/close$/);
+    if (roomClose && method === 'POST') {
+      const rName = decodeURIComponent(roomClose[1]);
+      const r = rooms.get(rName);
+      if (!r) return jsonRes({ error: 'room not found' }, 404);
+      if (messages.some(m => m.room === rName && m.kind === 'ask_human' && !m.resolved_at)) {
+        return jsonRes({ error: `room #${rName} has unresolved ask_human questions` }, 409);
+      }
+      const body = JSON.parse(init.body || '{}');
+      const summary = String(body.summary || '').trim();
+      let summary_message = null;
+      if (summary) {
+        const dest = String(body.to_room || findParent(rName) || '').trim();
+        if (dest && rooms.has(dest)) {
+          summary_message = { id: nextMsgId++, room: dest, author: 'owner', kind: 'decision', body: summary, created_at: nowIso(0) };
+          messages.push(summary_message);
+          emitSSE({ type: 'message', message: summary_message });
+        }
+      }
+      r.archived_at = nowIso(0);
+      const sum = roomSummary(r);
+      emitSSE({ type: 'room', room_info: sum });
+      return jsonRes({ room: sum, summary_message });
+    }
+
     if (p === '/api/admin/update/check' && method === 'POST') {
-      return jsonRes({ current: '0.5.1', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
+      return jsonRes({ current: '0.6.0', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
     }
 
     if (p === '/api/admin/tokens/grant-room' && method === 'POST') {
       const b = JSON.parse(init.body || '{}');
       const room = String(b.room || '').trim().toLowerCase();
       const mode = String(b.mode || 'read').trim().toLowerCase();
-      const names = Array.isArray(b.names) ? b.names : [];
+      const names = Array.isArray(b.principals) ? b.principals : (Array.isArray(b.names) ? b.names : []);
       const updated = [];
       for (const n of names) {
         const t = demoTokens.find(x => x.name === n);
