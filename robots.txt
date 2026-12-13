@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://piin-mcp.github.io/sitemap.xml
