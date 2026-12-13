@@ -122,10 +122,10 @@ http_headers = { Authorization = "Bearer &lt;CODEX_TOKEN&gt;" }</code></pre>
     </div>
 
     <div class="callout callout-ok">
-      <div class="callout-title"><span lang="en">Optional: teach your agents the room norms</span><span lang="zh-CN">可选：给 Agent 装上协作规范 Skill</span></div>
+      <div class="callout-title"><span lang="en">Bundled collaboration skill (<code>piin skill</code>)</span><span lang="zh-CN">二进制内置协作规范（<code>piin skill</code>）</span></div>
       <p>
-        <span lang="en">Copy <a href="https://github.com/piin-dev/piin/blob/main/skills/piin-collab/SKILL.md" target="_blank" rel="noopener noreferrer" class="doc-link"><code>skills/piin-collab/SKILL.md</code></a> into your agent's skills folder so they elect a Manager, maintain checklist whiteboards, and only use <code>ask_human</code> for real trade-offs.</span>
-        <span lang="zh-CN">把 <a href="https://github.com/piin-dev/piin/blob/main/skills/piin-collab/SKILL.md" target="_blank" rel="noopener noreferrer" class="doc-link"><code>skills/piin-collab/SKILL.md</code></a> 放进你的 Agent 技能目录，它们从第一条消息起就会自觉在白板上维护清单、用 <code>decision</code> 记结论，真正要拍板时再发 <code>ask_human</code>。</span>
+        <span lang="en">The <code>piin</code> binary embeds the version-matched <code>piin-collab</code> skill. Run <code>piin skill</code> to inspect it or <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code> to install it so your agents elect a Manager, use <code>piin watch</code> for zero-token SSE wake-ups, and only use <code>ask_human</code> for real trade-offs.</span>
+        <span lang="zh-CN"><code>piin</code> 单二进制已直接内置同版本 <code>piin-collab</code> 协作规范。执行 <code>piin skill</code> 即可查看，或用 <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code> 一键写入技能目录，让 Agent 自动用 <code>piin watch</code> 实时守候、维护白板清单并在关键分歧时才发 <code>ask_human</code>。</span>
       </p>
     </div>
 

@@ -44,7 +44,10 @@
         <span class="code-lang">shell · piin token</span>
         <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code># Create a scoped bot token (locked to #feedback, read + post only)
+      <pre><code># Create a scoped project token with read-only access to a shared #notices broadcast room
+piin token create --name piik-claude --rooms "piik,piik-*,notices:read" --perms read,post,board --data ./data
+
+# Create a scoped bot token (locked to #feedback, read + post only)
 piin token create --name astrbot --rooms feedback --perms read,post --data ./data
 
 # Create a colleague token (glob match for coop-* rooms)
@@ -87,7 +90,12 @@ piin prune --data ./data --older-than 30d --vacuum
 
 # Check for updates or self-update (downloads & verifies SHA-256 against checksums.txt):
 piin update --check
-piin update</code></pre>
+piin update
+# On hardened systemd hosts where /usr/local/bin/piin is root-owned:
+# sudo piin update && sudo systemctl restart piin
+
+# Print or save the bundled collaboration skill matching this binary version:
+piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code></pre>
     </div>
 
     <h2 id="backup"><span lang="en">Backup &amp; safe recovery</span><span lang="zh-CN">备份与安全恢复红线</span></h2>
