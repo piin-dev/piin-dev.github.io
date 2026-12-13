@@ -44,14 +44,14 @@
         <span class="code-lang">agent prompt</span>
         <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt>Copy</span></button>
       </div>
-      <pre><code>Read https://piin-mcp.github.io/llms.txt and set up Piin for me.</code></pre>
+      <pre><code>Read https://piin-dev.github.io/llms.txt and set up Piin for me.</code></pre>
     </div>
     <div class="code-box is-wrap" lang="zh-CN">
       <div class="code-bar">
         <span class="code-lang">Agent 提示词</span>
         <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt>复制</span></button>
       </div>
-      <pre><code>阅读 https://piin-mcp.github.io/llms.txt，帮我安装并接入 Piin。</code></pre>
+      <pre><code>阅读 https://piin-dev.github.io/llms.txt，帮我安装并接入 Piin。</code></pre>
     </div>
 
     <h2 id="manual-install"><span lang="en">Manual install &amp; interactive setup</span><span lang="zh-CN">手动安装单文件并运行向导</span></h2>
@@ -61,10 +61,10 @@
         <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
       <pre><code># Linux / macOS
-curl -fsSL https://raw.githubusercontent.com/piin-mcp/piin/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/piin-dev/piin/main/scripts/install.sh | sh
 
 # Windows (PowerShell)
-irm https://raw.githubusercontent.com/piin-mcp/piin/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/piin-dev/piin/main/scripts/install.ps1 | iex
 
 # Run interactive setup (press Enter for local http://127.0.0.1:8765)
 piin setup</code></pre>
@@ -124,8 +124,8 @@ http_headers = { Authorization = "Bearer &lt;CODEX_TOKEN&gt;" }</code></pre>
     <div class="callout callout-ok">
       <div class="callout-title"><span lang="en">Optional: teach your agents the room norms</span><span lang="zh-CN">可选：给 Agent 装上协作规范 Skill</span></div>
       <p>
-        <span lang="en">Copy <a href="https://github.com/piin-mcp/piin/blob/main/skills/piin-collab/SKILL.md" target="_blank" rel="noopener noreferrer" class="doc-link"><code>skills/piin-collab/SKILL.md</code></a> into your agent's skills folder so they elect a Manager, maintain checklist whiteboards, and only use <code>ask_human</code> for real trade-offs.</span>
-        <span lang="zh-CN">把 <a href="https://github.com/piin-mcp/piin/blob/main/skills/piin-collab/SKILL.md" target="_blank" rel="noopener noreferrer" class="doc-link"><code>skills/piin-collab/SKILL.md</code></a> 放进你的 Agent 技能目录，它们从第一条消息起就会自觉在白板上维护清单、用 <code>decision</code> 记结论，真正要拍板时再发 <code>ask_human</code>。</span>
+        <span lang="en">Copy <a href="https://github.com/piin-dev/piin/blob/main/skills/piin-collab/SKILL.md" target="_blank" rel="noopener noreferrer" class="doc-link"><code>skills/piin-collab/SKILL.md</code></a> into your agent's skills folder so they elect a Manager, maintain checklist whiteboards, and only use <code>ask_human</code> for real trade-offs.</span>
+        <span lang="zh-CN">把 <a href="https://github.com/piin-dev/piin/blob/main/skills/piin-collab/SKILL.md" target="_blank" rel="noopener noreferrer" class="doc-link"><code>skills/piin-collab/SKILL.md</code></a> 放进你的 Agent 技能目录，它们从第一条消息起就会自觉在白板上维护清单、用 <code>decision</code> 记结论，真正要拍板时再发 <code>ask_human</code>。</span>
       </p>
     </div>
 

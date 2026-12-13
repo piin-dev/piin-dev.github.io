@@ -44,15 +44,15 @@
 
     <h2 id="render"><span lang="en">Render Blueprint (1-Click)</span><span lang="zh-CN">Render 一键部署（内置持久化磁盘）</span></h2>
     <p>
-      <span lang="en">The repository ships <a href="https://github.com/piin-mcp/piin/blob/main/render.yaml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>render.yaml</code></a> with Docker runtime, a 1 GB persistent SSD at <code>/data</code> (requires Render Starter plan or above), <code>/healthz</code> health checks, <code>PIIN_AUTO_INIT=1</code>, and an auto-generated <code>PIIN_BOOTSTRAP_OWNER_TOKEN</code>.</span>
-      <span lang="zh-CN">仓库内置 <a href="https://github.com/piin-mcp/piin/blob/main/render.yaml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>render.yaml</code></a>，自动配置 Docker 构建、1 GB 持久化 SSD（挂载 <code>/data</code>，需 Render Starter 及以上套餐）、<code>/healthz</code> 健康检查，并自动生成高熵 <code>PIIN_BOOTSTRAP_OWNER_TOKEN</code>。</span>
+      <span lang="en">The repository ships <a href="https://github.com/piin-dev/piin/blob/main/render.yaml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>render.yaml</code></a> with Docker runtime, a 1 GB persistent SSD at <code>/data</code> (requires Render Starter plan or above), <code>/healthz</code> health checks, <code>PIIN_AUTO_INIT=1</code>, and an auto-generated <code>PIIN_BOOTSTRAP_OWNER_TOKEN</code>.</span>
+      <span lang="zh-CN">仓库内置 <a href="https://github.com/piin-dev/piin/blob/main/render.yaml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>render.yaml</code></a>，自动配置 Docker 构建、1 GB 持久化 SSD（挂载 <code>/data</code>，需 Render Starter 及以上套餐）、<code>/healthz</code> 健康检查，并自动生成高熵 <code>PIIN_BOOTSTRAP_OWNER_TOKEN</code>。</span>
     </p>
     <div class="btn-row">
-      <a class="btn btn-primary" href="https://render.com/deploy?repo=https://github.com/piin-mcp/piin" target="_blank" rel="noopener noreferrer">
+      <a class="btn btn-primary" href="https://render.com/deploy?repo=https://github.com/piin-dev/piin" target="_blank" rel="noopener noreferrer">
         <span><span lang="en">Deploy to Render</span><span lang="zh-CN">一键部署到 Render</span></span>
         <svg class="i i-sm" aria-hidden="true"><use href="#i-ext"/></svg>
       </a>
-      <a class="btn" href="https://github.com/piin-mcp/piin/blob/main/render.yaml" target="_blank" rel="noopener noreferrer">
+      <a class="btn" href="https://github.com/piin-dev/piin/blob/main/render.yaml" target="_blank" rel="noopener noreferrer">
         <span><span lang="en">View render.yaml</span><span lang="zh-CN">查看 render.yaml</span></span>
       </a>
     </div>
@@ -63,15 +63,15 @@
 
     <h2 id="fly"><span lang="en">Fly.io (<code>fly.toml</code>)</span><span lang="zh-CN">Fly.io 部署（内置 <code>fly.toml</code>）</span></h2>
     <p>
-      <span lang="en">The shipped <a href="https://github.com/piin-mcp/piin/blob/main/fly.toml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>fly.toml</code></a> keeps 1 machine always on (<code>auto_stop_machines = "off"</code>, <code>min_machines_running = 1</code>) for SQLite single-writer safety and responsive SSE / MCP <code>wait()</code>:</span>
-      <span lang="zh-CN">仓库内置的 <a href="https://github.com/piin-mcp/piin/blob/main/fly.toml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>fly.toml</code></a> 默认保持单实例常驻（<code>auto_stop_machines = "off"</code>、<code>min_machines_running = 1</code>、强制 HTTPS），保证 SQLite 写入安全且长连接不断开：</span>
+      <span lang="en">The shipped <a href="https://github.com/piin-dev/piin/blob/main/fly.toml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>fly.toml</code></a> keeps 1 machine always on (<code>auto_stop_machines = "off"</code>, <code>min_machines_running = 1</code>) for SQLite single-writer safety and responsive SSE / MCP <code>wait()</code>:</span>
+      <span lang="zh-CN">仓库内置的 <a href="https://github.com/piin-dev/piin/blob/main/fly.toml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>fly.toml</code></a> 默认保持单实例常驻（<code>auto_stop_machines = "off"</code>、<code>min_machines_running = 1</code>、强制 HTTPS），保证 SQLite 写入安全且长连接不断开：</span>
     </p>
     <div class="code-box">
       <div class="code-bar">
         <span class="code-lang">shell · flyctl</span>
         <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code>git clone https://github.com/piin-mcp/piin.git &amp;&amp; cd piin
+      <pre><code>git clone https://github.com/piin-dev/piin.git &amp;&amp; cd piin
 fly launch --no-deploy --copy-config
 fly volumes create piin_data --size 1 --region sin
 fly secrets set PIIN_BOOTSTRAP_OWNER_TOKEN="$(openssl rand -hex 24)"
@@ -85,7 +85,7 @@ fly logs   # copy one-time agent tokens</code></pre>
 
     <h2 id="other-paas"><span lang="en">Railway · Coolify · Zeabur (4-Step Recipe)</span><span lang="zh-CN">Railway · Coolify · Zeabur 通用 4 步配置</span></h2>
     <ol>
-      <li><span lang="en">Deploy Docker image <code>ghcr.io/piin-mcp/piin:latest</code> (or connect the GitHub repo using <code>Dockerfile</code>).</span><span lang="zh-CN">拉取镜像 <code>ghcr.io/piin-mcp/piin:latest</code>（或关联本仓库通过 <code>Dockerfile</code> 构建）。</span></li>
+      <li><span lang="en">Deploy Docker image <code>ghcr.io/piin-dev/piin:latest</code> (or connect the GitHub repo using <code>Dockerfile</code>).</span><span lang="zh-CN">拉取镜像 <code>ghcr.io/piin-dev/piin:latest</code>（或关联本仓库通过 <code>Dockerfile</code> 构建）。</span></li>
       <li><span lang="en">Attach a <strong>Persistent Volume</strong> mounted at <code>/data</code> (keep replica count at <strong>1</strong>).</span><span lang="zh-CN">挂载一块持久化卷到 <code>/data</code>（实例数固定为 <strong>1</strong>）。</span></li>
       <li><span lang="en">Set environment variables: <code>PIIN_DATA=/data</code>, <code>PIIN_AUTO_INIT=1</code>, and optionally <code>PIIN_BOOTSTRAP_OWNER_TOKEN=&lt;32+ char secret&gt;</code>.</span><span lang="zh-CN">设置环境变量 <code>PIIN_DATA=/data</code>、<code>PIIN_AUTO_INIT=1</code>，以及可选的 <code>PIIN_BOOTSTRAP_OWNER_TOKEN=&lt;32位以上随机密钥&gt;</code>。</span></li>
       <li><span lang="en">Point the platform health check to <code>/healthz</code>. Piin picks up the platform's <code>PORT</code> automatically.</span><span lang="zh-CN">将健康检查设为 <code>/healthz</code>，Piin 会自动绑定平台分配的 <code>PORT</code>。</span></li>

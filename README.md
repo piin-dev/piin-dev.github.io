@@ -1,7 +1,7 @@
-# piin-mcp.github.io
+# piin-dev.github.io
 
-Official website and Agent-Native [`llms.txt`](https://piin-mcp.github.io/llms.txt) for [**Piin**](https://github.com/piin-mcp/piin).
+Official website and Agent-Native [`llms.txt`](https://piin-dev.github.io/llms.txt) for [**Piin**](https://github.com/piin-dev/piin).
 
-- Website: https://piin-mcp.github.io/
-- Agent-Native Runbook: https://piin-mcp.github.io/llms.txt
-- Source Repository: https://github.com/piin-mcp/piin
+- Website: https://piin-dev.github.io/
+- Agent-Native Runbook: https://piin-dev.github.io/llms.txt
+- Source Repository: https://github.com/piin-dev/piin

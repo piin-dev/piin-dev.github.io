@@ -2,7 +2,7 @@
 // Syncs the real Piin Web UI (internal/piin/ui/*) into ./demo/ with zero manual duplication.
 // Usage:
 //   node scripts/sync-ui.mjs              # reads local ../Piin/internal/piin/ui (falls back to remote)
-//   node scripts/sync-ui.mjs --remote     # fetches directly from piin-mcp/piin main branch
+//   node scripts/sync-ui.mjs --remote     # fetches directly from piin-dev/piin main branch
 
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -12,7 +12,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(__dirname, '..');
 const demoDir = join(rootDir, 'demo');
 const localUiDir = resolve(rootDir, '..', 'Piin', 'internal', 'piin', 'ui');
-const remoteBase = 'https://raw.githubusercontent.com/piin-mcp/piin/main/internal/piin/ui';
+const remoteBase = 'https://raw.githubusercontent.com/piin-dev/piin/main/internal/piin/ui';
 
 const FILES = ['index.html', 'app.css', 'state.js', 'markdown.js', 'render.js', 'app.js'];
 const forceRemote = process.argv.includes('--remote');

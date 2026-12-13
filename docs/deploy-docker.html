@@ -30,8 +30,8 @@
     <div class="doc-kicker"><span lang="en">Deploy · Containers</span><span lang="zh-CN">部署方式 · Docker 容器</span></div>
     <h1><span lang="en">Docker &amp; GHCR (1-Command Deploy)</span><span lang="zh-CN">Docker 与 GHCR 一键部署</span></h1>
     <p class="doc-lead">
-      <span lang="en">Every release publishes a multi-architecture container image (<code>linux/amd64</code>, <code>linux/arm64</code>) to <code>ghcr.io/piin-mcp/piin:latest</code> (~10 MB compressed).</span>
-      <span lang="zh-CN">每个版本都会自动推送官方多架构镜像（<code>linux/amd64</code>、<code>linux/arm64</code>）到 <code>ghcr.io/piin-mcp/piin:latest</code>（压缩约 10 MB），NAS 和云服务器一行启动。</span>
+      <span lang="en">Every release publishes a multi-architecture container image (<code>linux/amd64</code>, <code>linux/arm64</code>) to <code>ghcr.io/piin-dev/piin:latest</code> (~10 MB compressed).</span>
+      <span lang="zh-CN">每个版本都会自动推送官方多架构镜像（<code>linux/amd64</code>、<code>linux/arm64</code>）到 <code>ghcr.io/piin-dev/piin:latest</code>（压缩约 10 MB），NAS 和云服务器一行启动。</span>
     </p>
 
     <h2 id="docker-run" class="no-rule"><span lang="en">Quick <code>docker run</code></span><span lang="zh-CN">一行命令启动（<code>docker run</code>）</span></h2>
@@ -44,7 +44,7 @@
   -p 127.0.0.1:8765:8765 \
   -e PIIN_AUTO_INIT=1 \
   -v piin-data:/data \
-  ghcr.io/piin-mcp/piin:latest
+  ghcr.io/piin-dev/piin:latest
 
 # Copy the one-time printed owner + agent tokens:
 docker logs piin</code></pre>
@@ -52,7 +52,7 @@ docker logs piin</code></pre>
 
     <h2 id="docker-compose"><span lang="en">Docker Compose (recommended for NAS / servers)</span><span lang="zh-CN">Docker Compose（推荐 NAS 与长期运行）</span></h2>
     <p>
-      <span lang="en">Download <a href="https://github.com/piin-mcp/piin/blob/main/docker-compose.example.yml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>docker-compose.example.yml</code></a> or save this file as <code>docker-compose.yml</code>, then run <code>docker compose up -d</code>:</span>
+      <span lang="en">Download <a href="https://github.com/piin-dev/piin/blob/main/docker-compose.example.yml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>docker-compose.example.yml</code></a> or save this file as <code>docker-compose.yml</code>, then run <code>docker compose up -d</code>:</span>
       <span lang="zh-CN">保存为 <code>docker-compose.yml</code>，执行 <code>docker compose up -d</code> 与 <code>docker compose logs piin</code> 即可：</span>
     </p>
     <div class="code-box">
@@ -62,7 +62,7 @@ docker logs piin</code></pre>
       </div>
       <pre><code>services:
   piin:
-    image: ghcr.io/piin-mcp/piin:latest
+    image: ghcr.io/piin-dev/piin:latest
     # Prefer building locally? Comment out image above and uncomment below:
     # build: .
     restart: unless-stopped

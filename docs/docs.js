@@ -30,7 +30,7 @@
     {
       id: 'deploy-docker', href: './deploy-docker.html', groupEn: 'Deploy', groupZh: '部署方式',
       titleEn: 'Docker & GHCR', titleZh: 'Docker 一键部署',
-      descEn: 'Prebuilt multi-arch ghcr.io/piin-mcp/piin:latest image, 1-command docker run, Docker Compose, non-root uid 65532.',
+      descEn: 'Prebuilt multi-arch ghcr.io/piin-dev/piin:latest image, 1-command docker run, Docker Compose, non-root uid 65532.',
       descZh: '官方多架构 GHCR 镜像、docker run / Compose 一行启动、非 root 权限与容器内运维。',
       keys: 'docker compose ghcr container image volume nas nonroot 65532 auto-init 容器 镜像',
       edit: 'docker-compose.example.yml'
@@ -116,7 +116,7 @@
       <a href="../" class="hide-sm"><span lang="en">Home</span><span lang="zh-CN">首页</span></a>
       <a href="./" class="active hide-sm"><span lang="en">Docs</span><span lang="zh-CN">文档</span></a>
       <a href="../llms.txt" class="hide-sm">llms.txt</a>
-      <a href="https://github.com/piin-mcp/piin" target="_blank" rel="noopener noreferrer" class="hide-sm">GitHub</a>
+      <a href="https://github.com/piin-dev/piin" target="_blank" rel="noopener noreferrer" class="hide-sm">GitHub</a>
       <div class="nav-controls">
         <div class="lang-switch" role="group" aria-label="Language / 语言">
           <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
@@ -206,7 +206,7 @@
     pagerMount.innerHTML = `
       <div class="doc-pager">
         <div class="edit-row">
-          <a href="https://github.com/piin-mcp/piin/blob/main/${curPage.edit}" target="_blank" rel="noopener noreferrer">
+          <a href="https://github.com/piin-dev/piin/blob/main/${curPage.edit}" target="_blank" rel="noopener noreferrer">
             <span lang="en">Improve on GitHub ↗</span><span lang="zh-CN">在 GitHub 上改进此文档 ↗</span>
           </a>
         </div>
@@ -230,7 +230,7 @@
     <div class="foot-links">
       <a href="../"><span lang="en">Home</span><span lang="zh-CN">首页</span></a>
       <a href="./"><span lang="en">Docs Home</span><span lang="zh-CN">文档首页</span></a>
-      <a href="https://github.com/piin-mcp/piin" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://github.com/piin-dev/piin" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a href="../llms.txt">llms.txt</a>
     </div>
   </div>

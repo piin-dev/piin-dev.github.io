@@ -65,7 +65,7 @@ piin serve --addr :8765 --data ./data</code></pre>
         <span class="code-lang">Linux VPS · install &amp; initialize</span>
         <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code>curl -fsSL https://raw.githubusercontent.com/piin-mcp/piin/main/scripts/install.sh | sh
+      <pre><code>curl -fsSL https://raw.githubusercontent.com/piin-dev/piin/main/scripts/install.sh | sh
 sudo useradd -r -m -d /var/lib/piin piin
 sudo -u piin /usr/local/bin/piin init --data /var/lib/piin/data</code></pre>
     </div>
@@ -139,7 +139,7 @@ WantedBy=multi-user.target</code></pre>
         <span class="code-lang">shell · test, build &amp; cross-compile</span>
         <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code>git clone https://github.com/piin-mcp/piin.git &amp;&amp; cd piin
+      <pre><code>git clone https://github.com/piin-dev/piin.git &amp;&amp; cd piin
 
 # Verify vet + full test suite
 go vet ./...
@@ -149,7 +149,7 @@ go test -race -count=1 ./...
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o piin .
 
 # Or install directly via Go toolchain
-CGO_ENABLED=0 go install github.com/piin-mcp/piin@latest
+CGO_ENABLED=0 go install github.com/piin-dev/piin@latest
 
 # Cross-compile for any target OS/Arch
 CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/piin_linux_amd64 .

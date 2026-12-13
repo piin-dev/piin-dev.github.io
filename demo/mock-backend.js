@@ -251,7 +251,7 @@
         role: 'human',
         rooms: ['*'],
         perms: ['read', 'post', 'board', 'admin'],
-        server_version: '0.2.2'
+        server_version: '0.3.0'
       });
     }
 
@@ -446,6 +446,16 @@
       emitSSE({ type: 'room', room_info: sum });
       return jsonRes(sum);
     }
+    if (roomPatch && method === 'DELETE') {
+      const rName = decodeURIComponent(roomPatch[1]);
+      if (!rooms.has(rName)) return jsonRes({ error: 'room not found' }, 404);
+      rooms.delete(rName);
+      for (let i = messages.length - 1; i >= 0; i--) {
+        if (messages[i].room === rName) messages.splice(i, 1);
+      }
+      emitSSE({ type: 'room_deleted', room: rName });
+      return jsonRes({ ok: true, deleted: rName });
+    }
 
     const msgOne = p.match(/^\/api\/messages\/(\d+)$/);
     if (msgOne) {
@@ -469,7 +479,7 @@
     }
 
     if (p === '/api/admin/update/check' && method === 'POST') {
-      return jsonRes({ current: '0.2.2', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
+      return jsonRes({ current: '0.3.0', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
     }
 
     const msgResolve = p.match(/^\/api\/messages\/(\d+)\/resolve$/);
