@@ -61,10 +61,10 @@
     },
     {
       id: 'reference', href: './reference.html', groupEn: 'Reference', groupZh: '参考与原理',
-      titleEn: 'CLI, 6 MCP Tools & Architecture', titleZh: '参数、接口与架构说明',
-      descEn: 'All serve flags & env vars (PORT, PIIN_AUTO_INIT), 6 MCP tools, REST/SSE API, Overview conventions, and fail-closed security.',
-      descZh: '全部命令行参数与环境变量、6 个 MCP 工具与 REST/SSE 契约、总览白板约定、追问流程与安全边界。',
-      keys: 'cli flags env port auto_init bootstrap mcp rooms read post board wait file api overview sse csp security architecture 参数 环境变量 工具 接口 架构 安全',
+      titleEn: 'CLI, REST API & Architecture', titleZh: 'CLI、REST 接口与架构说明',
+      descEn: 'All serve flags & env vars (PORT, PIIN_AUTO_INIT), multi-project client CLI, REST/SSE API, Overview conventions, and fail-closed security.',
+      descZh: '全部命令行参数与环境变量、多项目客户端 CLI、REST/SSE 契约、总览白板约定、追问流程与安全边界。',
+      keys: 'cli flags env port auto_init bootstrap join watch check skill rooms read post board wait file api overview sse csp security architecture 参数 环境变量 工具 接口 架构 安全',
       edit: 'docs/api.md'
     }
   ];
@@ -298,7 +298,7 @@
       </a>`).join('');
   }
   function openSearch() {
-    inp.placeholder = activeLang() === 'zh-CN' ? '搜索部署、Docker、Render、Token、MCP…' : 'Search deploy, Docker, Render, tokens, MCP…';
+    inp.placeholder = activeLang() === 'zh-CN' ? '搜索部署、Docker、Render、Token、CLI…' : 'Search deploy, Docker, Render, tokens, CLI…';
     inp.value = '';
     renderHits('');
     dlg.showModal();

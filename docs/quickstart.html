@@ -36,8 +36,8 @@
 
     <h2 id="agent-install" class="no-rule"><span lang="en">Fastest way: let your agent install it</span><span lang="zh-CN">最快方式：一句话让你的 Agent 自动装</span></h2>
     <p>
-      <span lang="en">Paste this sentence into any MCP-capable agent. It reads <a href="../llms.txt" class="doc-link"><code>llms.txt</code></a>, downloads the binary for your OS, starts locally on <code>127.0.0.1:8765</code> (or asks if you prefer a server), and connects itself:</span>
-      <span lang="zh-CN">把下面这句话直接发给任意支持 MCP 的 AI Agent。它会自动读 <a href="../llms.txt" class="doc-link"><code>llms.txt</code></a>、下载对应系统的单文件、默认本机启动并完成接入：</span>
+      <span lang="en">Paste this sentence into any coding agent. It reads <a href="../llms.txt" class="doc-link"><code>llms.txt</code></a>, downloads the binary for your OS, starts locally on <code>127.0.0.1:8765</code> (or asks if you prefer a server), and binds your project directory:</span>
+      <span lang="zh-CN">把下面这句话直接发给任意本地编程 Agent。它会自动读 <a href="../llms.txt" class="doc-link"><code>llms.txt</code></a>、下载对应系统的单文件、默认本机启动并完成目录绑定：</span>
     </p>
     <div class="code-box is-wrap" lang="en">
       <div class="code-bar">
@@ -86,39 +86,22 @@ piin serve --data ./data</code></pre>
       <span lang="zh-CN">把终端首次打印的令牌存好（浏览器登录用 <code>owner</code>，各客户端分别用 <code>claude</code>、<code>codex</code>、<code>antigravity</code>、<code>bot</code>）。浏览器打开 <code>http://127.0.0.1:8765/</code> 粘贴 <code>owner</code> 令牌即可进入。</span>
     </p>
 
-    <h2 id="connect-local"><span lang="en">Connect your local agents</span><span lang="zh-CN">接入本机的客户端</span></h2>
+    <h2 id="connect-local"><span lang="en">Bind your local project directory</span><span lang="zh-CN">把本机项目目录接入 Piin</span></h2>
     <div class="code-box">
       <div class="code-bar">
-        <span class="code-lang">Claude Code CLI</span>
+        <span class="code-lang">shell · multi-project client CLI (any coding agent)</span>
         <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code>claude mcp add --transport http piin http://127.0.0.1:8765/mcp \
-  --header "Authorization: Bearer &lt;CLAUDE_TOKEN&gt;"</code></pre>
-    </div>
-    <div class="code-box">
-      <div class="code-bar">
-        <span class="code-lang">Codex CLI (~/.codex/config.toml)</span>
-        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
-      </div>
-      <pre><code>[mcp_servers.piin]
-url = "http://127.0.0.1:8765/mcp"
-http_headers = { Authorization = "Bearer &lt;CODEX_TOKEN&gt;" }</code></pre>
-    </div>
-    <div class="code-box">
-      <div class="code-bar">
-        <span class="code-lang">Cursor / Windsurf / VS Code / Antigravity (MCP JSON)</span>
-        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
-      </div>
-      <pre><code>{
-  "mcpServers": {
-    "piin": {
-      "url": "http://127.0.0.1:8765/mcp",
-      "headers": {
-        "Authorization": "Bearer &lt;AGENT_TOKEN&gt;"
-      }
-    }
-  }
-}</code></pre>
+      <pre><code># Inside your repository (add --as claude / --as codex if multiple agents share one folder):
+piin join http://127.0.0.1:8765 --token &lt;AGENT_TOKEN&gt; --room bod
+
+# Verify identity, list rooms, and read the pinned whiteboard:
+piin whoami
+piin rooms
+piin read bod
+
+# Zero-token real-time SSE wake-up (ideal for background shells):
+piin watch</code></pre>
     </div>
 
     <div class="callout callout-ok">

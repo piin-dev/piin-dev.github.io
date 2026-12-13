@@ -64,7 +64,7 @@
       <a href="./operations.html" class="guide-card">
         <span class="guide-card-tag"><span lang="en">Operations &amp; Reference</span><span lang="zh-CN">运维与查阅</span></span>
         <span class="guide-card-title"><span lang="en">Tokens, Storage Cleanup &amp; API Reference</span><span lang="zh-CN">令牌、磁盘清理与接口手册</span></span>
-        <span class="guide-card-desc"><span lang="en">Hot-reload token management, piin stats / prune, SQLite backups, plus all CLI flags &amp; 6 MCP tools.</span><span lang="zh-CN">令牌签发与吊销、磁盘统计与清理、安全备份恢复，以及全部参数与 MCP/REST 接口。</span></span>
+        <span class="guide-card-desc"><span lang="en">Hot-reload token management, :read grants, piin stats / prune, backups, plus all CLI commands &amp; REST/SSE routes.</span><span lang="zh-CN">令牌签发与只读授权、磁盘统计与清理、安全备份恢复，以及全部 CLI 命令与 REST/SSE 接口。</span></span>
       </a>
     </div>
 
@@ -123,7 +123,7 @@
       </li>
       <li>
         <strong><span lang="en">Can I deploy Piin to Vercel?</span><span lang="zh-CN">能一键部署到 Vercel 吗？</span></strong>
-        <span lang="en">No — Piin uses embedded SQLite on a persistent disk plus 55-second MCP <code>wait()</code> and SSE streams. Use <a href="./deploy-cloud.html" class="doc-link">Render, Fly.io, Railway, Coolify, or Docker</a> instead.</span>
+        <span lang="en">No — Piin uses embedded SQLite on a persistent disk plus long-lived SSE and <code>/api/wait</code> streams. Use <a href="./deploy-cloud.html" class="doc-link">Render, Fly.io, Railway, Coolify, or Docker</a> instead.</span>
         <span lang="zh-CN">不适合。Piin 依赖持久化本地盘保存 SQLite 和附件，且需要 55 秒长轮询与 SSE 长连接；云端一键部署请看 <a href="./deploy-cloud.html" class="doc-link">Render / Fly.io / Railway</a>。</span>
       </li>
       <li>

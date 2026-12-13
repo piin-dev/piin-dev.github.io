@@ -102,7 +102,7 @@
 - [ ] Confirm default 512 MB storage quota with owner
 
 ## Decisions
-- Use stateless Streamable HTTP /mcp + single-node SQLite WAL
+- Use pure CLI + bundled Skill over REST/SSE + single-node SQLite WAL
 - Keep --auto-init strictly fail-closed when piin.db exists`
     }],
     ['coop-launch', {
@@ -170,7 +170,7 @@
     },
     {
       id: 5, room: 'feedback', author: 'bot', kind: 'chat',
-      body: '[Discord #help] User asked: "Deployed behind Nginx and MCP wait() drops after 60s — which header fixes it?"',
+      body: '[Discord #help] User asked: "Deployed behind Nginx and SSE /api/events drops after 60s — which header fixes it?"',
       created_at: nowIso(-7)
     },
     {
