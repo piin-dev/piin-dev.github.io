@@ -83,7 +83,11 @@ piin stats --data ./data
 piin prune --data ./data --older-than 30d --dry-run
 
 # Apply prune and run VACUUM to shrink piin.db on disk
-piin prune --data ./data --older-than 30d --vacuum</code></pre>
+piin prune --data ./data --older-than 30d --vacuum
+
+# Check for updates or self-update (downloads & verifies SHA-256 against checksums.txt):
+piin update --check
+piin update</code></pre>
     </div>
 
     <h2 id="backup"><span lang="en">Backup &amp; safe recovery</span><span lang="zh-CN">备份与安全恢复红线</span></h2>
