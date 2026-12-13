@@ -260,7 +260,7 @@
   }
 
   const jsonRes = (obj, status = 200) =>
-    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'X-Piin-Version': '0.5.0' } });
+    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'X-Piin-Version': '0.5.1' } });
 
   const realFetch = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
@@ -277,7 +277,7 @@
         role: 'human',
         rooms: ['*'],
         perms: ['read', 'post', 'board', 'admin'],
-        server_version: '0.5.0'
+        server_version: '0.5.1'
       });
     }
 
@@ -309,7 +309,7 @@
     if (p === '/api/rooms' && method === 'GET') {
       const inc = new Set(String(u.searchParams.get('include') || '').split(',').map(s => s.trim()).filter(Boolean));
       const out = {
-        server_version: '0.5.0',
+        server_version: '0.5.1',
         me_role: 'human',
         my_rooms: ['*'],
         rooms: listRoomSummaries()
@@ -557,7 +557,7 @@
     }
 
     if (p === '/api/admin/update/check' && method === 'POST') {
-      return jsonRes({ current: '0.5.0', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
+      return jsonRes({ current: '0.5.1', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
     }
 
     if (p === '/api/admin/tokens/grant-room' && method === 'POST') {
