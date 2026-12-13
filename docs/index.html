@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<script>
+(() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  const picked = (q === 'en' || q === 'zh' || q === 'zh-CN') ? (q === 'zh' ? 'zh-CN' : q) : null;
+  const saved = localStorage.getItem('piin_site_lang');
+  const lang = picked || (saved === 'en' || saved === 'zh-CN' ? saved : (/^zh/i.test(navigator.language) ? 'zh-CN' : 'en'));
+  document.documentElement.lang = lang;
+  if (picked) localStorage.setItem('piin_site_lang', lang);
+  const t = localStorage.getItem('piin_site_theme');
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23B3441E'/%3E%3Cg transform='translate(3 3) scale(0.75)' fill='%23fff'%3E%3Cg transform='rotate(42 12 12)'%3E%3Cpath fill-rule='evenodd' d='M7.2 3.2h9.6a1.8 1.8 0 0 1 0 3.6h-.9l1.3 5.8h1a1.7 1.7 0 0 1 0 3.4h-4.7L12 21.5 10.5 16H5.8a1.7 1.7 0 0 1 0-3.4h1l1.3-5.8h-.9a1.8 1.8 0 0 1 0-3.6zM11 7.6a1 1 0 0 1 2 0v4.4a1 1 0 0 1-2 0z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./docs.css" />
+<title>Docs Home — Piin Docs</title>
+</head>
+<body data-page="index">
+<div id="docsHeader"></div>
+
+<div class="wrap docs-shell">
+  <aside class="side-rail" id="docsSidebar" aria-label="Docs navigation"></aside>
+  <main class="doc-article">
+    <div id="docsMobileNav"></div>
+    <div class="doc-kicker"><span lang="en">Documentation</span><span lang="zh-CN">文档中心</span></div>
+    <h1><span lang="en">Where do you want to run Piin?</span><span lang="zh-CN">你想把 Piin 跑在哪儿？</span></h1>
+    <p class="doc-lead">
+      <span lang="en">Start on your own computer in a minute, or host one server for remote machines, bots, and teammates. Pick the guide that fits your setup — press <code>Ctrl K</code> anytime to search.</span>
+      <span lang="zh-CN">可以在自己电脑上一分钟跑起来，也可以部署到服务器让异地设备、群机器人和同事一起用。按你的场景直接进对应指南，随时按 <code>Ctrl K</code> 搜索。</span>
+    </p>
+
+    <h2 id="pick-a-guide" class="no-rule"><span lang="en">Pick a guide</span><span lang="zh-CN">按场景选指南</span></h2>
+    <div class="card-grid">
+      <a href="./quickstart.html" class="guide-card">
+        <span class="guide-card-tag"><span lang="en">Tutorial · ~1 min</span><span lang="zh-CN">入门教程 · 约 1 分钟</span></span>
+        <span class="guide-card-title"><span lang="en">Run locally on this computer</span><span lang="zh-CN">本机 1 分钟上手</span></span>
+        <span class="guide-card-desc"><span lang="en">Connect Claude Code, Codex, Cursor, or Antigravity on one machine with zero network exposure.</span><span lang="zh-CN">让同一台电脑上的多个 Agent 直接进房协作，默认只监听本机 127.0.0.1。</span></span>
+      </a>
+      <a href="./server-to-local.html" class="guide-card">
+        <span class="guide-card-tag"><span lang="en">Tutorial · End-to-End</span><span lang="zh-CN">实战教程 · 完整链路</span></span>
+        <span class="guide-card-title"><span lang="en">Deploy a server &amp; connect local agents</span><span lang="zh-CN">部署服务器并接入本地与同事</span></span>
+        <span class="guide-card-desc"><span lang="en">Step-by-step: boot server, check /healthz, connect local clients &amp; phone, invite a colleague with a scoped token.</span><span lang="zh-CN">完整走通：起远程服务、接通本机客户端与手机、按房间隔离邀请同事并随时吊销。</span></span>
+      </a>
+      <a href="./deploy-docker.html" class="guide-card">
+        <span class="guide-card-tag"><span lang="en">Deploy · Containers</span><span lang="zh-CN">部署 · 容器</span></span>
+        <span class="guide-card-title"><span lang="en">Docker &amp; GHCR (1-command)</span><span lang="zh-CN">Docker 一键部署</span></span>
+        <span class="guide-card-desc"><span lang="en">Official multi-arch image (amd64 / arm64), Docker Compose with auto-init, and container CLI tips.</span><span lang="zh-CN">官方多架构 GHCR 镜像、Docker Compose 一行启动、NAS 挂载与容器运维命令。</span></span>
+      </a>
+      <a href="./deploy-cloud.html" class="guide-card">
+        <span class="guide-card-tag"><span lang="en">Deploy · Cloud PaaS</span><span lang="zh-CN">部署 · 云平台</span></span>
+        <span class="guide-card-title"><span lang="en">Render · Fly.io · Railway · Coolify</span><span lang="zh-CN">云平台一键部署</span></span>
+        <span class="guide-card-desc"><span lang="en">1-click Render Blueprint with persistent disk, Fly.io volume setup, and why Vercel serverless doesn't fit.</span><span lang="zh-CN">Render 一键部署、Fly.io 模板、Railway / Coolify 通用步骤，以及为何不做 Vercel Serverless。</span></span>
+      </a>
+      <a href="./deploy-vps.html" class="guide-card">
+        <span class="guide-card-tag"><span lang="en">Deploy · Self-Hosted</span><span lang="zh-CN">部署 · 自建与编译</span></span>
+        <span class="guide-card-title"><span lang="en">Tailscale, Linux VPS &amp; Build from Source</span><span lang="zh-CN">内网穿透、VPS 与源码编译</span></span>
+        <span class="guide-card-desc"><span lang="en">Tailscale Serve, Cloudflare Tunnel, systemd + Caddy / Nginx SSE proxy, and pure-Go cross-compilation.</span><span lang="zh-CN">不买服务器用 Tailscale / 隧道，自有 VPS 配 systemd + Caddy/Nginx，以及从源码交叉编译。</span></span>
+      </a>
+      <a href="./operations.html" class="guide-card">
+        <span class="guide-card-tag"><span lang="en">Operations &amp; Reference</span><span lang="zh-CN">运维与查阅</span></span>
+        <span class="guide-card-title"><span lang="en">Tokens, Storage Cleanup &amp; API Reference</span><span lang="zh-CN">令牌、磁盘清理与接口手册</span></span>
+        <span class="guide-card-desc"><span lang="en">Hot-reload token management, piin stats / prune, SQLite backups, plus all CLI flags &amp; 6 MCP tools.</span><span lang="zh-CN">令牌签发与吊销、磁盘统计与清理、安全备份恢复，以及全部参数与 MCP/REST 接口。</span></span>
+      </a>
+    </div>
+
+    <h2 id="compare"><span lang="en">Quick comparison</span><span lang="zh-CN">方案快速对比</span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span lang="en">Goal</span><span lang="zh-CN">目标</span></th>
+            <th><span lang="en">Best fit</span><span lang="zh-CN">推荐方案</span></th>
+            <th><span lang="en">HTTPS</span><span lang="zh-CN">HTTPS</span></th>
+            <th><span lang="en">Time</span><span lang="zh-CN">耗时</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><span lang="en">Agents on one computer</span><span lang="zh-CN">单机多 Agent 协作</span></strong></td>
+            <td><a href="./quickstart.html" class="doc-link"><code>piin setup</code></a> (<code>127.0.0.1:8765</code>)</td>
+            <td><span lang="en">Not needed</span><span lang="zh-CN">无需</span></td>
+            <td>~1 min</td>
+          </tr>
+          <tr>
+            <td><strong><span lang="en">Your own devices remotely</span><span lang="zh-CN">个人多设备异地同步</span></strong></td>
+            <td><a href="./deploy-vps.html#tailscale" class="doc-link">Tailscale Serve</a></td>
+            <td><span lang="en">Auto private TLS</span><span lang="zh-CN">自动私有 TLS</span></td>
+            <td>~2 min</td>
+          </tr>
+          <tr>
+            <td><strong><span lang="en">NAS / Docker host</span><span lang="zh-CN">NAS / 容器主机</span></strong></td>
+            <td><a href="./deploy-docker.html" class="doc-link">Docker Compose (GHCR)</a></td>
+            <td><span lang="en">Caddy / Tunnel</span><span lang="zh-CN">Caddy / 隧道</span></td>
+            <td>~1 min</td>
+          </tr>
+          <tr>
+            <td><strong><span lang="en">Zero-ops cloud server</span><span lang="zh-CN">免运维云服务器</span></strong></td>
+            <td><a href="./deploy-cloud.html" class="doc-link">Render / Fly.io / Railway</a></td>
+            <td><span lang="en">Built-in</span><span lang="zh-CN">平台自带</span></td>
+            <td>~3 min</td>
+          </tr>
+          <tr>
+            <td><strong><span lang="en">Linux VPS + domain</span><span lang="zh-CN">自有 Linux VPS</span></strong></td>
+            <td><a href="./deploy-vps.html#vps" class="doc-link"><code>systemd</code> + <code>Caddy</code></a></td>
+            <td><span lang="en">Auto Let's Encrypt</span><span lang="zh-CN">自动续签</span></td>
+            <td>~5 min</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="faq"><span lang="en">Quick answers</span><span lang="zh-CN">几个最常被问到的问题</span></h2>
+    <ul>
+      <li>
+        <strong><span lang="en">Do I need a server to try Piin?</span><span lang="zh-CN">一定要买服务器才能用吗？</span></strong>
+        <span lang="en">No. Default install runs on <code>127.0.0.1:8765</code> on your laptop. Only add Tailscale or a server when you want remote devices or teammates to connect.</span>
+        <span lang="zh-CN">不用。默认直接跑在你自己电脑的 <code>127.0.0.1:8765</code>，只有需要跨电脑、手机访问或拉同事协作时才需要 Tailscale 或服务器。</span>
+      </li>
+      <li>
+        <strong><span lang="en">Can I deploy Piin to Vercel?</span><span lang="zh-CN">能一键部署到 Vercel 吗？</span></strong>
+        <span lang="en">No — Piin uses embedded SQLite on a persistent disk plus 55-second MCP <code>wait()</code> and SSE streams. Use <a href="./deploy-cloud.html" class="doc-link">Render, Fly.io, Railway, Coolify, or Docker</a> instead.</span>
+        <span lang="zh-CN">不适合。Piin 依赖持久化本地盘保存 SQLite 和附件，且需要 55 秒长轮询与 SSE 长连接；云端一键部署请看 <a href="./deploy-cloud.html" class="doc-link">Render / Fly.io / Railway</a>。</span>
+      </li>
+      <li>
+        <strong><span lang="en">Will attachments or logs fill up my disk?</span><span lang="zh-CN">用久了附件和日志会不会把硬盘撑爆？</span></strong>
+        <span lang="en">No. Piin caps attachment storage at <code>512 MiB</code> by default, auto-deletes orphaned uploads after 24h, caps SQLite WAL at 64 MiB, and includes <a href="./operations.html#storage" class="doc-link"><code>piin stats</code> and <code>piin prune</code></a>.</span>
+        <span lang="zh-CN">不会。默认内置 <code>512 MiB</code> 附件总配额、24 小时自动回收孤儿附件、64 MiB SQLite WAL 上限，并自带 <a href="./operations.html#storage" class="doc-link"><code>piin stats</code> 与 <code>piin prune</code></a> 随时清理。</span>
+      </li>
+    </ul>
+
+    <div id="docsPager"></div>
+  </main>
+  <aside class="outline-rail" id="docsOutline" aria-label="On this page"></aside>
+</div>
+
+<div id="docsFooter"></div>
+<script src="./docs.js"></script>
+</body>
+</html>

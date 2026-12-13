@@ -1,0 +1,342 @@
+(() => {
+  const THEME_KEY = 'piin_site_theme';
+  const LANG_KEY = 'piin_site_lang';
+
+  const PAGES = [
+    {
+      id: 'index', href: './', groupEn: 'Start here', groupZh: '快速开始',
+      titleEn: 'Docs Home', titleZh: '文档首页',
+      descEn: 'Choose how to run Piin and jump straight to the guide you need.',
+      descZh: '按你的场景选方案：本机跑、异地互联、一键部署或查接口。',
+      keys: 'home overview faq start choose path 文档 首页 选型 常见问题',
+      edit: 'docs/deployment.md'
+    },
+    {
+      id: 'quickstart', href: './quickstart.html', groupEn: 'Start here', groupZh: '快速开始',
+      titleEn: 'Local Quick Start', titleZh: '本机 1 分钟上手',
+      descEn: 'Install the single binary or use the 1-line Agent prompt, run piin setup, and connect local agents.',
+      descZh: '一句 Prompt 自动装，或手动下载单文件运行 piin setup，让本机多个 Agent 先聊起来。',
+      keys: 'install setup local loopback windows macos linux powershell llms.txt 安装 向导 本机',
+      edit: 'docs/deployment.md'
+    },
+    {
+      id: 'server-to-local', href: './server-to-local.html', groupEn: 'Start here', groupZh: '快速开始',
+      titleEn: 'Server → Local & Colleagues', titleZh: '部署服务器并接入本地',
+      descEn: 'End-to-end walkthrough: boot a server, verify /healthz, connect Claude Code / Codex / Cursor, invite & revoke a colleague.',
+      descZh: '从零走通：启动服务器、接通本机客户端与手机、按房间隔离邀请同事并随时吊销。',
+      keys: 'remote server claude codex cursor windsurf vscode antigravity colleague coop token revoke 服务器 接入 本地 同事 隔离',
+      edit: 'docs/deployment.md'
+    },
+    {
+      id: 'deploy-docker', href: './deploy-docker.html', groupEn: 'Deploy', groupZh: '部署方式',
+      titleEn: 'Docker & GHCR', titleZh: 'Docker 一键部署',
+      descEn: 'Prebuilt multi-arch ghcr.io/piin-mcp/piin:latest image, 1-command docker run, Docker Compose, non-root uid 65532.',
+      descZh: '官方多架构 GHCR 镜像、docker run / Compose 一行启动、非 root 权限与容器内运维。',
+      keys: 'docker compose ghcr container image volume nas nonroot 65532 auto-init 容器 镜像',
+      edit: 'docker-compose.example.yml'
+    },
+    {
+      id: 'deploy-cloud', href: './deploy-cloud.html', groupEn: 'Deploy', groupZh: '部署方式',
+      titleEn: 'Render · Fly.io · Railway', titleZh: '云平台一键部署',
+      descEn: '1-click Render Blueprint, Fly.io persistent volume, Railway / Coolify / Zeabur, and why not Vercel serverless.',
+      descZh: 'Render 一键部署、Fly.io 持久化卷、Railway / Coolify 通用配置，以及为什么不做 Vercel Serverless。',
+      keys: 'render fly fly.io railway coolify zeabur vercel serverless cloud paas disk volume blueprint 云平台 一键部署',
+      edit: 'render.yaml'
+    },
+    {
+      id: 'deploy-vps', href: './deploy-vps.html', groupEn: 'Deploy', groupZh: '部署方式',
+      titleEn: 'VPS, Tailscale & Source Build', titleZh: 'VPS、无公网穿透与源码编译',
+      descEn: 'Tailscale Serve, Cloudflare Tunnel, direct LAN, Linux systemd + Caddy / Nginx SSE proxy, Windows service, Go cross-compile.',
+      descZh: 'Tailscale Serve、Cloudflare Tunnel、局域网、Linux systemd + Caddy/Nginx 代理，以及纯 Go 源码与交叉编译。',
+      keys: 'vps systemd caddy nginx flush_interval tailscale cloudflare tunnel lan source build cross compile go 源码 编译 代理 内网穿透',
+      edit: 'docs/deployment.md'
+    },
+    {
+      id: 'operations', href: './operations.html', groupEn: 'Operations', groupZh: '运维与安全',
+      titleEn: 'Tokens, Storage & Backup', titleZh: '令牌、磁盘清理与备份',
+      descEn: 'Zero-downtime token create/rotate/revoke, piin stats, piin prune, orphan GC, SQLite WAL cap, online backup & safe recovery.',
+      descZh: '零重启签发/轮换/吊销令牌，piin stats 与 prune 清理磁盘，SQLite 在线备份与恢复红线。',
+      keys: 'token create rotate revoke stats prune vacuum orphan gc wal backup recovery sqlite 令牌 吊销 清理 存储 备份 恢复',
+      edit: 'docs/deployment.md'
+    },
+    {
+      id: 'reference', href: './reference.html', groupEn: 'Reference', groupZh: '参考与原理',
+      titleEn: 'CLI, 6 MCP Tools & Architecture', titleZh: '参数、接口与架构说明',
+      descEn: 'All serve flags & env vars (PORT, PIIN_AUTO_INIT), 6 MCP tools, REST/SSE API, Overview conventions, and fail-closed security.',
+      descZh: '全部命令行参数与环境变量、6 个 MCP 工具与 REST/SSE 契约、总览白板约定、追问流程与安全边界。',
+      keys: 'cli flags env port auto_init bootstrap mcp rooms read post board wait file api overview sse csp security architecture 参数 环境变量 工具 接口 架构 安全',
+      edit: 'docs/api.md'
+    }
+  ];
+
+  const pageId = document.body.dataset.page || 'index';
+  const curIdx = Math.max(0, PAGES.findIndex(p => p.id === pageId));
+  const curPage = PAGES[curIdx];
+
+  const activeLang = () => (document.documentElement.lang === 'zh-CN' ? 'zh-CN' : 'en');
+  const isDarkNow = () => {
+    const s = localStorage.getItem(THEME_KEY);
+    return s === 'dark' || (!s && matchMedia('(prefers-color-scheme: dark)').matches);
+  };
+
+  // Inject shared SVG sprite
+  document.body.insertAdjacentHTML('afterbegin', `
+<svg hidden aria-hidden="true">
+  <symbol id="i-brand" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+    <g transform="rotate(42 12 12)">
+      <path fill-rule="evenodd" d="M7.2 3.2h9.6a1.8 1.8 0 0 1 0 3.6h-.9l1.3 5.8h1a1.7 1.7 0 0 1 0 3.4h-4.7L12 21.5 10.5 16H5.8a1.7 1.7 0 0 1 0-3.4h1l1.3-5.8h-.9a1.8 1.8 0 0 1 0-3.6zM11 7.6a1 1 0 0 1 2 0v4.4a1 1 0 0 1-2 0z"/>
+    </g>
+  </symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.28 5.28l1.42 1.42M17.3 17.3l1.42 1.42M5.28 18.72l1.42-1.42M17.3 6.7l1.42-1.42"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M10 14 20 4M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></symbol>
+</svg>`);
+
+  // Render Header
+  const headerMount = document.getElementById('docsHeader');
+  if (headerMount) {
+    headerMount.innerHTML = `
+<header class="site-head">
+  <div class="wrap site-head-inner">
+    <div class="head-left">
+      <a href="../" class="brand">
+        <span class="brand-tile"><svg aria-hidden="true"><use href="#i-brand"/></svg></span>
+        <span>Piin</span>
+      </a>
+      <a href="./" class="docs-badge"><span lang="en">Docs</span><span lang="zh-CN">文档</span></a>
+      <button type="button" class="search-trigger" id="openSearchBtn">
+        <svg class="i i-sm" aria-hidden="true"><use href="#i-search"/></svg>
+        <span lang="en">Search docs…</span><span lang="zh-CN">搜索文档…</span>
+        <span class="search-kbd">Ctrl K</span>
+      </button>
+    </div>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../" class="hide-sm"><span lang="en">Home</span><span lang="zh-CN">首页</span></a>
+      <a href="./" class="active hide-sm"><span lang="en">Docs</span><span lang="zh-CN">文档</span></a>
+      <a href="../llms.txt" class="hide-sm">llms.txt</a>
+      <a href="https://github.com/piin-mcp/piin" target="_blank" rel="noopener noreferrer" class="hide-sm">GitHub</a>
+      <div class="nav-controls">
+        <div class="lang-switch" role="group" aria-label="Language / 语言">
+          <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-set-lang="zh-CN" aria-pressed="false">中文</button>
+        </div>
+        <button id="themeToggle" type="button" class="icon-btn" aria-label="Toggle light or dark theme">
+          <svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>`;
+  }
+
+  // Render Sidebar HTML (shared by desktop rail and mobile drawer)
+  function buildSidebarHTML() {
+    const groups = [];
+    for (const p of PAGES) {
+      let g = groups.find(x => x.en === p.groupEn);
+      if (!g) { g = { en: p.groupEn, zh: p.groupZh, items: [] }; groups.push(g); }
+      g.items.push(p);
+    }
+    return groups.map(g => `
+      <div class="side-group">
+        <div class="side-label"><span lang="en">${g.en}</span><span lang="zh-CN">${g.zh}</span></div>
+        <ul class="side-list">
+          ${g.items.map(item => `<li><a href="${item.href}"${item.id === pageId ? ' aria-current="page"' : ''}><span lang="en">${item.titleEn}</span><span lang="zh-CN">${item.titleZh}</span></a></li>`).join('')}
+        </ul>
+      </div>`).join('');
+  }
+  const sideHTML = buildSidebarHTML();
+  const sideMount = document.getElementById('docsSidebar');
+  if (sideMount) sideMount.innerHTML = sideHTML;
+
+  const mobileMount = document.getElementById('docsMobileNav');
+  if (mobileMount) {
+    mobileMount.innerHTML = `
+      <details class="mobile-nav">
+        <summary>
+          <span><span lang="en">Docs menu · ${curPage.titleEn}</span><span lang="zh-CN">文档目录 · ${curPage.titleZh}</span></span>
+          <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">↓</span>
+        </summary>
+        <div class="mobile-nav-body">${sideHTML}</div>
+      </details>`;
+  }
+
+  // Render Right On-This-Page Outline from headings
+  const outlineMount = document.getElementById('docsOutline');
+  const article = document.querySelector('.doc-article');
+  if (outlineMount && article) {
+    const hs = Array.from(article.querySelectorAll('h2[id], h3[id], .step-h[id]'));
+    if (hs.length) {
+      outlineMount.innerHTML = `
+        <div class="outline-title"><span lang="en">On this page</span><span lang="zh-CN">本页目录</span></div>
+        <ul class="outline-list">
+          ${hs.map(h => {
+            const sub = h.tagName === 'H3' ? ' class="is-sub"' : '';
+            const enSpan = h.querySelector('[lang="en"]');
+            const zhSpan = h.querySelector('[lang="zh-CN"]');
+            const label = (enSpan && zhSpan)
+              ? `<span lang="en">${enSpan.textContent}</span><span lang="zh-CN">${zhSpan.textContent}</span>`
+              : h.textContent;
+            return `<li><a href="#${h.id}"${sub}>${label}</a></li>`;
+          }).join('')}
+        </ul>`;
+      const oLinks = Array.from(outlineMount.querySelectorAll('a'));
+      const setCur = id => oLinks.forEach(a => {
+        if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          const vis = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (vis.length) setCur(vis[0].target.id);
+        }, { rootMargin: '-84px 0px -68% 0px', threshold: 0 });
+        hs.forEach(h => io.observe(h));
+        setCur(hs[0].id);
+      }
+    }
+  }
+
+  // Render Prev / Next Pager + Edit Link
+  const pagerMount = document.getElementById('docsPager');
+  if (pagerMount) {
+    const prev = curIdx > 0 ? PAGES[curIdx - 1] : null;
+    const next = curIdx < PAGES.length - 1 ? PAGES[curIdx + 1] : null;
+    pagerMount.innerHTML = `
+      <div class="doc-pager">
+        <div class="edit-row">
+          <a href="https://github.com/piin-mcp/piin/blob/main/${curPage.edit}" target="_blank" rel="noopener noreferrer">
+            <span lang="en">Improve on GitHub ↗</span><span lang="zh-CN">在 GitHub 上改进此文档 ↗</span>
+          </a>
+        </div>
+        <div class="pager-grid">
+          ${prev ? `<a class="pager-card" href="${prev.href}"><span class="pager-dir"><span lang="en">← Previous</span><span lang="zh-CN">← 上一页</span></span><span class="pager-title"><span lang="en">${prev.titleEn}</span><span lang="zh-CN">${prev.titleZh}</span></span></a>` : ''}
+          ${next ? `<a class="pager-card is-next" href="${next.href}"><span class="pager-dir"><span lang="en">Next →</span><span lang="zh-CN">下一页 →</span></span><span class="pager-title"><span lang="en">${next.titleEn}</span><span lang="zh-CN">${next.titleZh}</span></span></a>` : ''}
+        </div>
+      </div>`;
+  }
+
+  // Render Footer
+  const footMount = document.getElementById('docsFooter');
+  if (footMount) {
+    footMount.innerHTML = `
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <div style="display:flex; align-items:center; gap:9px">
+      <span class="brand-tile" style="width:24px;height:24px;border-radius:6px"><svg style="width:14px;height:14px" aria-hidden="true"><use href="#i-brand"/></svg></span>
+      <span>Piin · MIT License</span>
+    </div>
+    <div class="foot-links">
+      <a href="../"><span lang="en">Home</span><span lang="zh-CN">首页</span></a>
+      <a href="./"><span lang="en">Docs Home</span><span lang="zh-CN">文档首页</span></a>
+      <a href="https://github.com/piin-mcp/piin" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="../llms.txt">llms.txt</a>
+    </div>
+  </div>
+</footer>`;
+  }
+
+  // Theme & Language Controllers
+  const themeBtn = document.getElementById('themeToggle');
+  function syncTheme() {
+    const s = localStorage.getItem(THEME_KEY);
+    if (s === 'light' || s === 'dark') document.documentElement.dataset.theme = s;
+    else delete document.documentElement.dataset.theme;
+    if (themeBtn) themeBtn.innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-${isDarkNow() ? 'sun' : 'moon'}"/></svg>`;
+  }
+  syncTheme();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      localStorage.setItem(THEME_KEY, isDarkNow() ? 'light' : 'dark');
+      syncTheme();
+    });
+  }
+
+  function setLang(l) {
+    const lang = l === 'zh-CN' ? 'zh-CN' : 'en';
+    document.documentElement.lang = lang;
+    localStorage.setItem(LANG_KEY, lang);
+    document.querySelectorAll('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
+    document.title = lang === 'en'
+      ? `${curPage.titleEn} — Piin Docs`
+      : `${curPage.titleZh} — Piin 文档中心`;
+  }
+  document.querySelectorAll('[data-set-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+  setLang(document.documentElement.lang);
+
+  // Instant Search Dialog (Ctrl+K / /)
+  document.body.insertAdjacentHTML('beforeend', `
+<dialog class="search-dialog" id="docsSearchDialog" aria-label="Search Piin documentation">
+  <div class="search-top">
+    <svg class="i" aria-hidden="true" style="color:var(--muted)"><use href="#i-search"/></svg>
+    <input type="search" class="search-input" id="docsSearchInput" autocomplete="off" />
+    <span class="search-kbd">Esc</span>
+  </div>
+  <div class="search-results" id="docsSearchResults"></div>
+</dialog>`);
+  const dlg = document.getElementById('docsSearchDialog');
+  const inp = document.getElementById('docsSearchInput');
+  const res = document.getElementById('docsSearchResults');
+
+  function renderHits(q) {
+    const zh = activeLang() === 'zh-CN';
+    const term = q.trim().toLowerCase();
+    const hits = PAGES.filter(p => {
+      if (!term) return true;
+      const hay = `${p.titleEn} ${p.titleZh} ${p.descEn} ${p.descZh} ${p.keys}`.toLowerCase();
+      return term.split(/\s+/).every(t => hay.includes(t));
+    });
+    if (!hits.length) {
+      res.innerHTML = `<div class="search-empty">${zh ? '没有找到相关文档' : 'No matching docs found.'}</div>`;
+      return;
+    }
+    res.innerHTML = hits.map(p => `
+      <a class="search-hit" href="${p.href}">
+        <span class="search-hit-t">${zh ? p.titleZh : p.titleEn}</span>
+        <span class="search-hit-d">${zh ? p.descZh : p.descEn}</span>
+      </a>`).join('');
+  }
+  function openSearch() {
+    inp.placeholder = activeLang() === 'zh-CN' ? '搜索部署、Docker、Render、Token、MCP…' : 'Search deploy, Docker, Render, tokens, MCP…';
+    inp.value = '';
+    renderHits('');
+    dlg.showModal();
+    inp.focus();
+  }
+  const openBtn = document.getElementById('openSearchBtn');
+  if (openBtn) openBtn.addEventListener('click', openSearch);
+  inp.addEventListener('input', () => renderHits(inp.value));
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dlg.open) dlg.close(); else openSearch();
+    }
+  });
+
+  // Delegated Copy Button Handler
+  async function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(txt); return; } catch (_) {}
+    }
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+  }
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest('.copy-btn');
+    if (!btn) return;
+    const box = btn.closest('.code-box');
+    const code = box && box.querySelector('code');
+    if (!code) return;
+    await copyText(code.textContent || '');
+    const lbl = btn.querySelector('[data-copy-txt]');
+    if (!lbl) return;
+    const prev = lbl.innerHTML;
+    lbl.innerHTML = '<span lang="en">Copied</span><span lang="zh-CN">已复制</span>';
+    setTimeout(() => { lbl.innerHTML = prev; }, 1400);
+  });
+})();

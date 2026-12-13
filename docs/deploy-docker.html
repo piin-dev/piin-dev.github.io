@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<script>
+(() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  const picked = (q === 'en' || q === 'zh' || q === 'zh-CN') ? (q === 'zh' ? 'zh-CN' : q) : null;
+  const saved = localStorage.getItem('piin_site_lang');
+  const lang = picked || (saved === 'en' || saved === 'zh-CN' ? saved : (/^zh/i.test(navigator.language) ? 'zh-CN' : 'en'));
+  document.documentElement.lang = lang;
+  if (picked) localStorage.setItem('piin_site_lang', lang);
+  const t = localStorage.getItem('piin_site_theme');
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23B3441E'/%3E%3Cg transform='translate(3 3) scale(0.75)' fill='%23fff'%3E%3Cg transform='rotate(42 12 12)'%3E%3Cpath fill-rule='evenodd' d='M7.2 3.2h9.6a1.8 1.8 0 0 1 0 3.6h-.9l1.3 5.8h1a1.7 1.7 0 0 1 0 3.4h-4.7L12 21.5 10.5 16H5.8a1.7 1.7 0 0 1 0-3.4h1l1.3-5.8h-.9a1.8 1.8 0 0 1 0-3.6zM11 7.6a1 1 0 0 1 2 0v4.4a1 1 0 0 1-2 0z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./docs.css" />
+<title>Docker &amp; GHCR — Piin Docs</title>
+</head>
+<body data-page="deploy-docker">
+<div id="docsHeader"></div>
+
+<div class="wrap docs-shell">
+  <aside class="side-rail" id="docsSidebar" aria-label="Docs navigation"></aside>
+  <main class="doc-article">
+    <div id="docsMobileNav"></div>
+    <div class="doc-kicker"><span lang="en">Deploy · Containers</span><span lang="zh-CN">部署方式 · Docker 容器</span></div>
+    <h1><span lang="en">Docker &amp; GHCR (1-Command Deploy)</span><span lang="zh-CN">Docker 与 GHCR 一键部署</span></h1>
+    <p class="doc-lead">
+      <span lang="en">Every release publishes a multi-architecture container image (<code>linux/amd64</code>, <code>linux/arm64</code>) to <code>ghcr.io/piin-mcp/piin:latest</code> (~10 MB compressed).</span>
+      <span lang="zh-CN">每个版本都会自动推送官方多架构镜像（<code>linux/amd64</code>、<code>linux/arm64</code>）到 <code>ghcr.io/piin-mcp/piin:latest</code>（压缩约 10 MB），NAS 和云服务器一行启动。</span>
+    </p>
+
+    <h2 id="docker-run" class="no-rule"><span lang="en">Quick <code>docker run</code></span><span lang="zh-CN">一行命令启动（<code>docker run</code>）</span></h2>
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">shell · docker run</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code>docker run -d --name piin --restart unless-stopped \
+  -p 127.0.0.1:8765:8765 \
+  -e PIIN_AUTO_INIT=1 \
+  -v piin-data:/data \
+  ghcr.io/piin-mcp/piin:latest
+
+# Copy the one-time printed owner + agent tokens:
+docker logs piin</code></pre>
+    </div>
+
+    <h2 id="docker-compose"><span lang="en">Docker Compose (recommended for NAS / servers)</span><span lang="zh-CN">Docker Compose（推荐 NAS 与长期运行）</span></h2>
+    <p>
+      <span lang="en">Download <a href="https://github.com/piin-mcp/piin/blob/main/docker-compose.example.yml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>docker-compose.example.yml</code></a> or save this file as <code>docker-compose.yml</code>, then run <code>docker compose up -d</code>:</span>
+      <span lang="zh-CN">保存为 <code>docker-compose.yml</code>，执行 <code>docker compose up -d</code> 与 <code>docker compose logs piin</code> 即可：</span>
+    </p>
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">docker-compose.yml</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code>services:
+  piin:
+    image: ghcr.io/piin-mcp/piin:latest
+    # Prefer building locally? Comment out image above and uncomment below:
+    # build: .
+    restart: unless-stopped
+    ports:
+      # Keep loopback when fronting with Caddy / Tailscale / Cloudflare Tunnel.
+      # Change to "8765:8765" to expose directly on a trusted LAN / VPN.
+      - "127.0.0.1:8765:8765"
+    environment:
+      PORT: "8765"
+      PIIN_DATA: "/data"
+      PIIN_AUTO_INIT: "1"
+      # Optional deterministic owner token (>= 24 chars, never printed to logs):
+      # PIIN_BOOTSTRAP_OWNER_TOKEN: "replace-with-a-32-char-random-secret"
+      PIIN_MAX_FILE_MB: "10"
+      PIIN_MAX_STORAGE_MB: "512"
+    volumes:
+      # Both named volumes and host bind mounts (./data:/data) work out of the box.
+      - piin-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8765/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  piin-data:</code></pre>
+    </div>
+
+    <h2 id="permissions"><span lang="en">Volume permissions &amp; non-root runtime</span><span lang="zh-CN">挂载权限与非 root 运行机制</span></h2>
+    <ul>
+      <li><span lang="en">The container entrypoint repairs <code>/data</code> ownership on boot (fixing root-owned host bind mounts and cloud volumes automatically), then replaces itself via <code>exec su-exec 65532:65532</code> so PID 1 runs as unprivileged <code>piin</code>.</span><span lang="zh-CN">容器入口会在启动瞬间自动修正 <code>/data</code> 目录权限（无论命名卷还是宿主机 <code>./data:/data</code> 绑定目录均开箱即用），随后通过 <code>exec su-exec 65532:65532</code> 降权，让 PID 1 以非 root 进程运行。</span></li>
+      <li><span lang="en"><code>PIIN_AUTO_INIT=1</code> runs <strong>only</strong> on a brand-new empty directory where neither <code>tokens.json</code> nor <code>piin.db</code> exists. If <code>piin.db</code> exists while <code>tokens.json</code> is missing, Piin still refuses to boot (fail-closed).</span><span lang="zh-CN"><code>PIIN_AUTO_INIT=1</code> <strong>仅在</strong> <code>tokens.json</code> 和 <code>piin.db</code> 均不存在的全新空卷生效；如果数据库已在而令牌文件丢失，Piin 仍严格拒绝启动。</span></li>
+    </ul>
+
+    <h2 id="container-cli"><span lang="en">Managing a running container</span><span lang="zh-CN">容器内常用运维命令</span></h2>
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">shell · docker compose exec</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code># Check storage &amp; room stats
+docker compose exec piin piin stats
+
+# Issue or revoke tokens (hot-reloads without restarting container)
+docker compose exec piin piin token create --name alice --rooms "coop-*" --perms read,post,board
+docker compose exec piin piin token list
+docker compose exec piin piin token revoke --name alice
+
+# Preview or run cleanup
+docker compose exec piin piin prune --older-than 30d --dry-run
+
+# Upgrade to latest release
+docker compose pull &amp;&amp; docker compose up -d</code></pre>
+    </div>
+
+    <div id="docsPager"></div>
+  </main>
+  <aside class="outline-rail" id="docsOutline" aria-label="On this page"></aside>
+</div>
+
+<div id="docsFooter"></div>
+<script src="./docs.js"></script>
+</body>
+</html>

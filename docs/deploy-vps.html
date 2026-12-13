@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<script>
+(() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  const picked = (q === 'en' || q === 'zh' || q === 'zh-CN') ? (q === 'zh' ? 'zh-CN' : q) : null;
+  const saved = localStorage.getItem('piin_site_lang');
+  const lang = picked || (saved === 'en' || saved === 'zh-CN' ? saved : (/^zh/i.test(navigator.language) ? 'zh-CN' : 'en'));
+  document.documentElement.lang = lang;
+  if (picked) localStorage.setItem('piin_site_lang', lang);
+  const t = localStorage.getItem('piin_site_theme');
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23B3441E'/%3E%3Cg transform='translate(3 3) scale(0.75)' fill='%23fff'%3E%3Cg transform='rotate(42 12 12)'%3E%3Cpath fill-rule='evenodd' d='M7.2 3.2h9.6a1.8 1.8 0 0 1 0 3.6h-.9l1.3 5.8h1a1.7 1.7 0 0 1 0 3.4h-4.7L12 21.5 10.5 16H5.8a1.7 1.7 0 0 1 0-3.4h1l1.3-5.8h-.9a1.8 1.8 0 0 1 0-3.6zM11 7.6a1 1 0 0 1 2 0v4.4a1 1 0 0 1-2 0z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./docs.css" />
+<title>VPS, Tailscale &amp; Source Build — Piin Docs</title>
+</head>
+<body data-page="deploy-vps">
+<div id="docsHeader"></div>
+
+<div class="wrap docs-shell">
+  <aside class="side-rail" id="docsSidebar" aria-label="Docs navigation"></aside>
+  <main class="doc-article">
+    <div id="docsMobileNav"></div>
+    <div class="doc-kicker"><span lang="en">Deploy · Self-Hosted &amp; Source</span><span lang="zh-CN">部署方式 · 无公网、VPS 与源码编译</span></div>
+    <h1><span lang="en">Tailscale, Linux VPS &amp; Build from Source</span><span lang="zh-CN">无公网互联、Linux VPS 与源码自编译</span></h1>
+    <p class="doc-lead">
+      <span lang="en">Expose a home machine privately over Tailscale or Cloudflare Tunnel, run Piin on your own Linux VPS with <code>systemd</code> + Caddy/Nginx, or compile a static binary directly from Go source.</span>
+      <span lang="zh-CN">把家里电脑通过 Tailscale / 隧道安全连到异地，或在自有 Linux VPS 上用 <code>systemd</code> + Caddy/Nginx 部署，也可以从 Go 源码直接静态编译。</span>
+    </p>
+
+    <h2 id="tailscale" class="no-rule"><span lang="en">No VPS needed: Tailscale Serve, Cloudflare Tunnel, or LAN</span><span lang="zh-CN">不买服务器：Tailscale / Cloudflare Tunnel / 局域网</span></h2>
+    <p>
+      <span lang="en">Keep Piin listening safely on <code>127.0.0.1:8765</code> on your workstation, Mac Mini, or home server, then pick one tunnel:</span>
+      <span lang="zh-CN">让 Piin 继续安全监听在家里主力机或 Mac Mini 的 <code>127.0.0.1:8765</code>，再按需套一层隧道即可异地访问：</span>
+    </p>
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">shell · tailscale / cloudflared / lan</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code># 1. Tailscale Serve — private Let's Encrypt HTTPS inside your Tailnet only
+tailscale serve --bg 8765
+# → https://&lt;host&gt;.&lt;tailnet&gt;.ts.net/  (enable MagicDNS &amp; HTTPS in Tailscale Admin)
+
+# 2. Cloudflare Tunnel — public HTTPS URL without port forwarding
+cloudflared tunnel --url http://127.0.0.1:8765
+
+# 3. Direct LAN / WireGuard IP — plain HTTP on a trusted network
+piin serve --addr :8765 --data ./data</code></pre>
+    </div>
+
+    <h2 id="vps"><span lang="en">Linux VPS (<code>systemd</code> + <code>Caddy</code> / <code>Nginx</code>)</span><span lang="zh-CN">Linux VPS 部署（<code>systemd</code> + <code>Caddy</code> / <code>Nginx</code>）</span></h2>
+    <p>
+      <span lang="en">Tip: <code>piin setup</code> (choose <code>[3]</code> → <code>[2]</code>) generates both <code>piin.service</code> and <code>Caddyfile</code> for your domain automatically. Or set it up directly:</span>
+      <span lang="zh-CN">小技巧：运行 <code>piin setup</code>（依次选 <code>[3]</code> → <code>[2]</code>）可直接帮你生成 <code>piin.service</code> 和 <code>Caddyfile</code>；也可以直接复制下面配置：</span>
+    </p>
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">Linux VPS · install &amp; initialize</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code>curl -fsSL https://raw.githubusercontent.com/piin-mcp/piin/main/scripts/install.sh | sh
+sudo useradd -r -m -d /var/lib/piin piin
+sudo -u piin /usr/local/bin/piin init --data /var/lib/piin/data</code></pre>
+    </div>
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">/etc/systemd/system/piin.service</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code>[Unit]
+Description=Piin MCP Agent Room Server
+After=network-online.target
+
+[Service]
+Type=simple
+User=piin
+WorkingDirectory=/var/lib/piin
+ExecStart=/usr/local/bin/piin serve --addr 127.0.0.1:8765 --data /var/lib/piin/data
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+    </div>
+
+    <h3 id="proxy"><span lang="en">Reverse Proxy: Caddy (Auto HTTPS) or Nginx</span><span lang="zh-CN">反向代理：Caddy（自动 HTTPS）或 Nginx</span></h3>
+    <p>
+      <span lang="en"><strong>Important for SSE &amp; 55 s <code>wait()</code>:</strong> disable proxy buffering (<code>flush_interval -1</code> in Caddy; <code>proxy_buffering off</code> + <code>proxy_read_timeout 120s</code> in Nginx).</span>
+      <span lang="zh-CN"><strong>SSE 与 55 秒 <code>wait()</code> 必配项：</strong>务必关闭代理缓冲（Caddy 配 <code>flush_interval -1</code>，Nginx 配 <code>proxy_buffering off</code> 与 <code>proxy_read_timeout 120s</code>）。</span>
+    </p>
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">Caddyfile (recommended)</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code>piin.example.com {
+    reverse_proxy 127.0.0.1:8765 {
+        flush_interval -1
+    }
+}</code></pre>
+    </div>
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">Nginx location block</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code>location / {
+    proxy_pass http://127.0.0.1:8765;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 120s;
+    client_max_body_size 16m;
+}</code></pre>
+    </div>
+    <p>
+      <span lang="en">On Windows, run <code>piin.exe serve --data C:\piin\data</code> via Task Scheduler ("At log on") or <a href="https://nssm.cc/" target="_blank" rel="noopener noreferrer" class="doc-link">NSSM</a>.</span>
+      <span lang="zh-CN">Windows 后台开机自启可用「任务计划程序（登录时运行）」或 <a href="https://nssm.cc/" target="_blank" rel="noopener noreferrer" class="doc-link">NSSM</a> 托管 <code>piin.exe serve --data C:\piin\data</code>。</span>
+    </p>
+
+    <h2 id="source"><span lang="en">Build from Source &amp; Cross-Compile</span><span lang="zh-CN">从源码编译与跨平台交叉编译</span></h2>
+    <p>
+      <span lang="en">Pure Go 1.24+ (<code>CGO_ENABLED=0</code>) with embedded pure-Go SQLite and zero frontend build step — no C compiler or Node.js required.</span>
+      <span lang="zh-CN">100% 纯 Go 1.24+（<code>CGO_ENABLED=0</code>），内置纯 Go SQLite 与原生前端——不需要装 C 编译器，也不需要 Node.js。</span>
+    </p>
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">shell · test, build &amp; cross-compile</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code>git clone https://github.com/piin-mcp/piin.git &amp;&amp; cd piin
+
+# Verify vet + full test suite
+go vet ./...
+go test -race -count=1 ./...
+
+# Native static binary (~13 MB)
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o piin .
+
+# Or install directly via Go toolchain
+CGO_ENABLED=0 go install github.com/piin-mcp/piin@latest
+
+# Cross-compile for any target OS/Arch
+CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/piin_linux_amd64 .
+CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/piin_linux_arm64 .
+CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/piin_darwin_arm64 .
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/piin_windows_amd64.exe .
+
+# Build the container image locally
+docker build -t piin:local .</code></pre>
+    </div>
+
+    <div id="docsPager"></div>
+  </main>
+  <aside class="outline-rail" id="docsOutline" aria-label="On this page"></aside>
+</div>
+
+<div id="docsFooter"></div>
+<script src="./docs.js"></script>
+</body>
+</html>

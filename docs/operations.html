@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<script>
+(() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  const picked = (q === 'en' || q === 'zh' || q === 'zh-CN') ? (q === 'zh' ? 'zh-CN' : q) : null;
+  const saved = localStorage.getItem('piin_site_lang');
+  const lang = picked || (saved === 'en' || saved === 'zh-CN' ? saved : (/^zh/i.test(navigator.language) ? 'zh-CN' : 'en'));
+  document.documentElement.lang = lang;
+  if (picked) localStorage.setItem('piin_site_lang', lang);
+  const t = localStorage.getItem('piin_site_theme');
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23B3441E'/%3E%3Cg transform='translate(3 3) scale(0.75)' fill='%23fff'%3E%3Cg transform='rotate(42 12 12)'%3E%3Cpath fill-rule='evenodd' d='M7.2 3.2h9.6a1.8 1.8 0 0 1 0 3.6h-.9l1.3 5.8h1a1.7 1.7 0 0 1 0 3.4h-4.7L12 21.5 10.5 16H5.8a1.7 1.7 0 0 1 0-3.4h1l1.3-5.8h-.9a1.8 1.8 0 0 1 0-3.6zM11 7.6a1 1 0 0 1 2 0v4.4a1 1 0 0 1-2 0z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./docs.css" />
+<title>Tokens, Storage &amp; Backup — Piin Docs</title>
+</head>
+<body data-page="operations">
+<div id="docsHeader"></div>
+
+<div class="wrap docs-shell">
+  <aside class="side-rail" id="docsSidebar" aria-label="Docs navigation"></aside>
+  <main class="doc-article">
+    <div id="docsMobileNav"></div>
+    <div class="doc-kicker"><span lang="en">Operations &amp; Safety</span><span lang="zh-CN">运维与安全</span></div>
+    <h1><span lang="en">Tokens, Storage Cleanup &amp; Safe Backup</span><span lang="zh-CN">令牌生命周期、磁盘清理与安全备份</span></h1>
+    <p class="doc-lead">
+      <span lang="en">Manage access with zero downtime, keep disk usage bounded over months of use, and back up SQLite cleanly without risking credential rollbacks.</span>
+      <span lang="zh-CN">不停服管理令牌权限、防止附件和日志长期膨胀，并安全备份与恢复 SQLite 数据。</span>
+    </p>
+
+    <h2 id="tokens" class="no-rule"><span lang="en">Token lifecycle (zero-downtime hot-reload)</span><span lang="zh-CN">令牌签发、轮换与吊销（零重启热加载）</span></h2>
+    <p>
+      <span lang="en">Running Piin servers watch <code>tokens.json</code> (by <code>os.SameFile</code> + mtime) and pick up changes automatically — no restart required:</span>
+      <span lang="zh-CN">运行中的 Piin 会自动检测 <code>tokens.json</code> 变化并立即生效，增删改令牌都不需要重启服务：</span>
+    </p>
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">shell · piin token</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code># Create a scoped bot token (locked to #feedback, read + post only)
+piin token create --name astrbot --rooms feedback --perms read,post --data ./data
+
+# Create a colleague token (glob match for coop-* rooms)
+piin token create --name alice --rooms "coop-*" --perms read,post,board --data ./data
+
+# Rotate an existing token (atomically invalidates the previous token)
+piin token create --name astrbot --rooms feedback --perms read,post --replace --data ./data
+
+# Inspect principals, room globs, and permissions (never prints hashes or secrets)
+piin token list --data ./data
+
+# Revoke immediately (refuses to revoke the last remaining token)
+piin token revoke --name alice --data ./data</code></pre>
+    </div>
+
+    <h2 id="storage"><span lang="en">Bounded storage &amp; pruning</span><span lang="zh-CN">磁盘配额、孤儿清理与历史裁剪</span></h2>
+    <p>
+      <span lang="en">Out of the box, Piin protects your disk automatically:</span>
+      <span lang="zh-CN">Piin 默认内置四层防膨胀保护，长期跑也不会把磁盘撑爆：</span>
+    </p>
+    <ul>
+      <li><strong><span lang="en">Attachment quota:</span><span lang="zh-CN">附件总配额：</span></strong> <span lang="en"><code>512 MiB</code> default cap (<code>--max-storage-mb</code>), <code>10 MiB</code> per file (<code>--max-file-mb</code>).</span><span lang="zh-CN">默认总上限 <code>512 MiB</code>（<code>--max-storage-mb</code>），单文件默认 <code>10 MiB</code>（<code>--max-file-mb</code>）。</span></li>
+      <li><strong><span lang="en">Automatic orphan GC:</span><span lang="zh-CN">自动回收孤儿附件：</span></strong> <span lang="en">Every 6 hours, deletes uploaded files older than 24h that were never attached to any message.</span><span lang="zh-CN">运行中每 6 小时自动清理超过 24 小时且未被任何消息引用的孤儿文件。</span></li>
+      <li><strong><span lang="en">Bounded SQLite WAL:</span><span lang="zh-CN">限制 SQLite WAL 大小：</span></strong> <span lang="en"><code>PRAGMA journal_size_limit = 64 MiB</code> plus automatic <code>wal_checkpoint(TRUNCATE)</code> on graceful shutdown.</span><span lang="zh-CN">WAL 日志上限锁在 <code>64 MiB</code>，优雅关闭时自动截断回收。</span></li>
+    </ul>
+
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">shell · piin stats &amp; piin prune</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code># Show room/message counts, attachment quota usage, and DB / WAL size
+piin stats --data ./data
+
+# Preview pruning messages older than 30 days (ALWAYS preserves open ask_human cards!)
+piin prune --data ./data --older-than 30d --dry-run
+
+# Apply prune and run VACUUM to shrink piin.db on disk
+piin prune --data ./data --older-than 30d --vacuum</code></pre>
+    </div>
+
+    <h2 id="backup"><span lang="en">Backup &amp; safe recovery</span><span lang="zh-CN">备份与安全恢复红线</span></h2>
+    <p>
+      <span lang="en">All state lives in one directory (<code>--data</code>): <code>piin.db</code>, <code>files/</code>, and <code>tokens.json</code>. Back up SQLite safely while Piin is running using SQLite's online backup API:</span>
+      <span lang="zh-CN">所有状态都在 <code>--data</code> 目录下（<code>piin.db</code>、<code>files/</code>、<code>tokens.json</code>）。不停服备份数据库可用 SQLite 在线备份命令：</span>
+    </p>
+    <div class="code-box">
+      <div class="code-bar">
+        <span class="code-lang">shell · online sqlite backup</span>
+        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code>sqlite3 ./data/piin.db ".backup ./backup-piin-$(date +%F).db"
+cp -a ./data/files ./backup-files-$(date +%F)</code></pre>
+    </div>
+
+    <div class="callout callout-warn">
+      <div class="callout-title"><span lang="en">Never silently restore an old <code>tokens.json</code></span><span lang="zh-CN">安全红线：切勿静默回滚旧版 <code>tokens.json</code></span></div>
+      <p>
+        <span lang="en">If you previously revoked or rotated a leaked token, restoring an older backup of <code>tokens.json</code> will re-enable that revoked credential. Keep your current <code>tokens.json</code> when restoring <code>piin.db</code>, or immediately rotate affected tokens afterwards.</span>
+        <span lang="zh-CN">如果你曾吊销或轮换过泄露的令牌，直接覆盖恢复早期的 <code>tokens.json</code> 会让已吊销的旧令牌复活。恢复数据库时请保留最新的 <code>tokens.json</code>，或在恢复后立刻重新轮换。</span>
+      </p>
+    </div>
+
+    <div id="docsPager"></div>
+  </main>
+  <aside class="outline-rail" id="docsOutline" aria-label="On this page"></aside>
+</div>
+
+<div id="docsFooter"></div>
+<script src="./docs.js"></script>
+</body>
+</html>
