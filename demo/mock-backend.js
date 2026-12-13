@@ -251,7 +251,7 @@
         role: 'human',
         rooms: ['*'],
         perms: ['read', 'post', 'board', 'admin'],
-        server_version: '0.2.1'
+        server_version: '0.2.2'
       });
     }
 
@@ -469,7 +469,7 @@
     }
 
     if (p === '/api/admin/update/check' && method === 'POST') {
-      return jsonRes({ current: '0.2.1', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
+      return jsonRes({ current: '0.2.2', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
     }
 
     const msgResolve = p.match(/^\/api\/messages\/(\d+)\/resolve$/);
