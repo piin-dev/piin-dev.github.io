@@ -109,7 +109,7 @@
       name: 'coop-launch',
       project: 'Coop',
       topic: 'Colleague shared room (scoped coop-* ACL)',
-      autonomy: 'via-lead',
+      autonomy: 'ask-on-major',
       lead_agent: 'claude',
       board_rev: 2,
       board_updated_by: 'claude',
@@ -193,6 +193,11 @@
     { name: 'owner', role: 'human', status: 'active', rooms: ['*'], last_seen: nowIso(0) }
   ];
 
+  const demoCursors = new Map([
+    ['bod', 3],
+    ['coop-launch', 3],
+    ['feedback', 7]
+  ]);
   const demoTokens = [
     { name: 'owner', role: 'human', rooms: ['*'], perms: ['read', 'post', 'board', 'admin'] },
     { name: 'claude', role: 'agent', rooms: ['*'], perms: ['read', 'post', 'board'] },
@@ -201,7 +206,10 @@
     { name: 'bot', role: 'agent', rooms: ['feedback'], perms: ['read', 'post'] }
   ];
   const fakeTok = () => 'piin_demo_' + Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2);
-  const canRoom = (t, room) => (t.rooms || []).some(pat => pat === '*' || pat === room || (pat.endsWith('*') && room.startsWith(pat.slice(0, -1))));
+  const canRoom = (t, room) => (t.rooms || []).some(raw => {
+    const pat = raw.endsWith(':read') ? raw.slice(0, -5) : raw;
+    return pat === '*' || pat === room || (pat.endsWith('*') && room.startsWith(pat.slice(0, -1)));
+  });
 
   const sseClients = new Set();
   const enc = new TextEncoder();
@@ -212,15 +220,33 @@
     }
   }
 
+  function findParent(name) {
+    let best = '';
+    for (const candidate of rooms.keys()) {
+      if (candidate !== name && name.startsWith(candidate + '-') && candidate.length > best.length) {
+        best = candidate;
+      }
+    }
+    return best;
+  }
+
   function roomSummary(r) {
     const rms = messages.filter(m => m.room === r.name);
     const last = rms[rms.length - 1];
     const open = rms.filter(m => m.kind === 'ask_human' && !m.resolved_at).length;
+    const cursor = demoCursors.get(r.name) || 0;
+    const unread = rms.filter(m => m.id > cursor && m.author !== 'owner').length;
+    const activeAgents = presence
+      .filter(p => p.role === 'agent' && (p.rooms || []).some(pat => pat === '*' || pat === r.name));
     return {
       ...r,
+      parent: findParent(r.name),
+      can_board: true,
+      read_only: false,
+      active_agents: activeAgents,
       last_message_id: last ? last.id : 0,
       last_message_at: last ? last.created_at : r.board_updated_at,
-      unread_count: r.name === 'coop-launch' ? 1 : 0,
+      unread_count: unread,
       open_questions: open
     };
   }
@@ -234,7 +260,7 @@
   }
 
   const jsonRes = (obj, status = 200) =>
-    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'X-Piin-Version': '0.5.0' } });
 
   const realFetch = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
@@ -251,7 +277,7 @@
         role: 'human',
         rooms: ['*'],
         perms: ['read', 'post', 'board', 'admin'],
-        server_version: '0.3.0'
+        server_version: '0.5.0'
       });
     }
 
@@ -281,7 +307,32 @@
     }
 
     if (p === '/api/rooms' && method === 'GET') {
-      return jsonRes({ rooms: listRoomSummaries(), presence, open_questions: openQuestions() });
+      const inc = new Set(String(u.searchParams.get('include') || '').split(',').map(s => s.trim()).filter(Boolean));
+      const out = {
+        server_version: '0.5.0',
+        me_role: 'human',
+        my_rooms: ['*'],
+        rooms: listRoomSummaries()
+      };
+      if (inc.size === 0 || inc.has('presence')) out.presence = presence;
+      if (inc.size === 0 || inc.has('open_questions')) out.open_questions = openQuestions();
+      return jsonRes(out);
+    }
+
+    if (p === '/api/search' && method === 'GET') {
+      const q = String(u.searchParams.get('q') || '').trim().toLowerCase();
+      const roomFilter = String(u.searchParams.get('room') || '').trim().toLowerCase();
+      const kindFilter = String(u.searchParams.get('kind') || '').trim().toLowerCase();
+      const limit = Math.max(1, Math.min(50, Number(u.searchParams.get('limit') || 20)));
+      const hits = messages
+        .filter(m => {
+          if (roomFilter && m.room !== roomFilter) return false;
+          if (kindFilter && m.kind !== kindFilter) return false;
+          return !q || m.body.toLowerCase().includes(q) || m.author.toLowerCase().includes(q) || m.room.toLowerCase().includes(q);
+        })
+        .slice(-limit)
+        .reverse();
+      return jsonRes({ query: q, messages: hits });
     }
 
     if (p === '/api/overview' && method === 'GET') {
@@ -325,6 +376,17 @@
       return new Response(blob, { status: 200, headers: { 'Content-Type': blob.type || 'application/octet-stream' } });
     }
 
+    const roomRead = p.match(/^\/api\/rooms\/([^/]+)\/read$/);
+    if (roomRead && method === 'POST') {
+      const rName = decodeURIComponent(roomRead[1]);
+      if (!rooms.has(rName)) return jsonRes({ error: 'room not found' }, 404);
+      const body = JSON.parse(init.body || '{}');
+      const maxId = messages.filter(m => m.room === rName).reduce((acc, m) => Math.max(acc, m.id), 0);
+      const next = Math.min(Math.max(demoCursors.get(rName) || 0, Number(body.last_read_id || 0)), maxId);
+      demoCursors.set(rName, next);
+      return jsonRes({ ok: true, room: rName, last_read_id: next });
+    }
+
     const roomMsg = p.match(/^\/api\/rooms\/([^/]+)\/messages$/);
     if (roomMsg) {
       const rName = decodeURIComponent(roomMsg[1]);
@@ -332,9 +394,25 @@
       if (!r) return jsonRes({ error: 'room not found' }, 404);
       if (method === 'GET') {
         const sinceId = Number(u.searchParams.get('since_id') || 0);
-        const list = messages.filter(m => m.room === rName && m.id > sinceId);
+        const beforeId = Number(u.searchParams.get('before_id') || 0);
+        const kind = String(u.searchParams.get('kind') || '').trim().toLowerCase();
+        const limit = Math.max(1, Math.min(200, Number(u.searchParams.get('limit') || 50)));
+        let list = messages.filter(m => m.room === rName);
+        if (kind) list = list.filter(m => m.kind === kind);
+        if (sinceId > 0) list = list.filter(m => m.id > sinceId);
+        if (beforeId > 0) list = list.filter(m => m.id < beforeId);
+        const hasMore = list.length > limit;
+        if (hasMore) list = list.slice(-limit);
         const members = demoTokens.filter(t => canRoom(t, rName)).map(t => ({ name: t.name, role: t.role }));
-        return jsonRes({ room: roomSummary(r), messages: list, has_more: false, members });
+        return jsonRes({
+          room: roomSummary(r),
+          messages: list,
+          has_more: hasMore,
+          board_changed: true,
+          can_post: true,
+          can_board: true,
+          members
+        });
       }
       if (method === 'POST') {
         const body = JSON.parse(init.body || '{}');
@@ -479,7 +557,24 @@
     }
 
     if (p === '/api/admin/update/check' && method === 'POST') {
-      return jsonRes({ current: '0.3.0', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
+      return jsonRes({ current: '0.5.0', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
+    }
+
+    if (p === '/api/admin/tokens/grant-room' && method === 'POST') {
+      const b = JSON.parse(init.body || '{}');
+      const room = String(b.room || '').trim().toLowerCase();
+      const mode = String(b.mode || 'read').trim().toLowerCase();
+      const names = Array.isArray(b.names) ? b.names : [];
+      const updated = [];
+      for (const n of names) {
+        const t = demoTokens.find(x => x.name === n);
+        if (!t) continue;
+        t.rooms = (t.rooms || []).filter(r => r !== room && r !== `${room}:read`);
+        if (mode === 'read') t.rooms.push(`${room}:read`);
+        else if (mode === 'write') t.rooms.push(room);
+        updated.push(t);
+      }
+      return jsonRes({ ok: true, room, mode, updated });
     }
 
     const msgResolve = p.match(/^\/api\/messages\/(\d+)\/resolve$/);
@@ -548,6 +643,8 @@
       document.documentElement.dataset.theme = e.data.theme;
       const btn = document.getElementById('themeBtn');
       if (btn) btn.innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-${e.data.theme === 'dark' ? 'sun' : 'moon'}"/></svg>`;
+      const label = document.getElementById('meThemeLabel');
+      if (label) label.textContent = e.data.theme === 'dark' ? '切换为浅色主题' : '切换为深色主题';
     }
     if (e.data.type === 'piin:nav' && typeof e.data.hash === 'string') {
       if (location.hash !== e.data.hash) location.hash = e.data.hash;

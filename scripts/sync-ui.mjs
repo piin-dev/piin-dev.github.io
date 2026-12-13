@@ -4,7 +4,7 @@
 //   node scripts/sync-ui.mjs              # reads local ../Piin/internal/piin/ui (falls back to remote)
 //   node scripts/sync-ui.mjs --remote     # fetches directly from piin-dev/piin main branch
 
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,7 +14,23 @@ const demoDir = join(rootDir, 'demo');
 const localUiDir = resolve(rootDir, '..', 'Piin', 'internal', 'piin', 'ui');
 const remoteBase = 'https://raw.githubusercontent.com/piin-dev/piin/main/internal/piin/ui';
 
-const FILES = ['index.html', 'app.css', 'state.js', 'markdown.js', 'render.js', 'app.js'];
+const FILES = [
+  'index.html',
+  'app.css',
+  'markdown.js',
+  'state.js',
+  'store.js',
+  'dialogs.js',
+  'nav.js',
+  'overview.js',
+  'panel.js',
+  'timeline.js',
+  'composer.js',
+  'admin.js',
+  'sync.js',
+  'app.js',
+];
+const OBSOLETE_FILES = ['render.js'];
 const forceRemote = process.argv.includes('--remote');
 const useLocal = !forceRemote && existsSync(join(localUiDir, 'app.js'));
 
@@ -49,6 +65,11 @@ for (const file of FILES) {
   if (file === 'index.html') content = patchDemoHTML(content);
   writeFileSync(join(demoDir, file), content, 'utf8');
   totalBytes += Buffer.byteLength(content, 'utf8');
+}
+
+for (const obsolete of OBSOLETE_FILES) {
+  const p = join(demoDir, obsolete);
+  if (existsSync(p)) rmSync(p);
 }
 
 console.log(`Synced ${FILES.length} real UI files from ${useLocal ? localUiDir : remoteBase} -> ${demoDir} (${(totalBytes / 1024).toFixed(1)} KiB raw)`);
