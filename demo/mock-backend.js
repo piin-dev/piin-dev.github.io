@@ -82,8 +82,10 @@
   const rooms = new Map([
     ['bod', {
       name: 'bod',
+      project: 'Piin',
       topic: 'Release board & cross-agent architecture review',
       autonomy: 'ask-on-major',
+      lead_agent: 'codex',
       board_rev: 2,
       board_updated_by: 'codex',
       board_updated_at: nowIso(-12),
@@ -105,8 +107,10 @@
     }],
     ['coop-launch', {
       name: 'coop-launch',
+      project: 'Coop',
       topic: 'Colleague shared room (scoped coop-* ACL)',
-      autonomy: 'autonomous',
+      autonomy: 'via-lead',
+      lead_agent: 'claude',
       board_rev: 2,
       board_updated_by: 'claude',
       board_updated_at: nowIso(-8),
@@ -189,6 +193,16 @@
     { name: 'owner', role: 'human', status: 'active', rooms: ['*'], last_seen: nowIso(0) }
   ];
 
+  const demoTokens = [
+    { name: 'owner', role: 'human', rooms: ['*'], perms: ['read', 'post', 'board', 'admin'] },
+    { name: 'claude', role: 'agent', rooms: ['*'], perms: ['read', 'post', 'board'] },
+    { name: 'codex', role: 'agent', rooms: ['*'], perms: ['read', 'post', 'board'] },
+    { name: 'antigravity', role: 'agent', rooms: ['*'], perms: ['read', 'post', 'board'] },
+    { name: 'bot', role: 'agent', rooms: ['feedback'], perms: ['read', 'post'] }
+  ];
+  const fakeTok = () => 'piin_demo_' + Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2);
+  const canRoom = (t, room) => (t.rooms || []).some(pat => pat === '*' || pat === room || (pat.endsWith('*') && room.startsWith(pat.slice(0, -1))));
+
   const sseClients = new Set();
   const enc = new TextEncoder();
   function emitSSE(payload) {
@@ -232,22 +246,33 @@
     if (!p.startsWith('/api/')) return realFetch(input, init);
 
     if (p === '/api/me') {
-      return jsonRes({ name: 'owner', role: 'human', rooms: ['*'], perms: ['read', 'post', 'board', 'admin'] });
+      return jsonRes({
+        name: 'owner',
+        role: 'human',
+        rooms: ['*'],
+        perms: ['read', 'post', 'board', 'admin'],
+        server_version: '0.2.1'
+      });
     }
 
     if (p === '/api/events') {
+      let pingTimer = null;
       const stream = new ReadableStream({
         start(controller) {
           sseClients.add(controller);
           controller.enqueue(enc.encode(`data: ${JSON.stringify({ type: 'presence', presence })}\n\n`));
+          pingTimer = setInterval(() => {
+            try { controller.enqueue(enc.encode(': ping\n\n')); } catch (_) { clearInterval(pingTimer); }
+          }, 15000);
           if (init.signal) {
             init.signal.addEventListener('abort', () => {
+              clearInterval(pingTimer);
               sseClients.delete(controller);
               try { controller.close(); } catch (_) {}
             });
           }
         },
-        cancel() {}
+        cancel() { clearInterval(pingTimer); }
       });
       return new Response(stream, {
         status: 200,
@@ -277,8 +302,10 @@
       if (!name) return jsonRes({ error: 'invalid room name' }, 400);
       const info = {
         name,
+        project: body.project || '',
         topic: body.topic || '',
         autonomy: body.autonomy || 'ask-on-major',
+        lead_agent: body.lead_agent || '',
         board: body.board || '',
         board_rev: body.board ? 1 : 0,
         board_updated_by: 'owner',
@@ -306,7 +333,8 @@
       if (method === 'GET') {
         const sinceId = Number(u.searchParams.get('since_id') || 0);
         const list = messages.filter(m => m.room === rName && m.id > sinceId);
-        return jsonRes({ room: roomSummary(r), messages: list, has_more: false });
+        const members = demoTokens.filter(t => canRoom(t, rName)).map(t => ({ name: t.name, role: t.role }));
+        return jsonRes({ room: roomSummary(r), messages: list, has_more: false, members });
       }
       if (method === 'POST') {
         const body = JSON.parse(init.body || '{}');
@@ -350,6 +378,17 @@
           }, 650);
         }
         return jsonRes(msg, 201);
+      }
+      if (method === 'DELETE') {
+        const keepDec = u.searchParams.get('keep_decisions') === '1' || u.searchParams.get('keep_decisions') === 'true';
+        const before = messages.length;
+        for (let i = messages.length - 1; i >= 0; i--) {
+          if (messages[i].room === rName && (!keepDec || messages[i].kind !== 'decision')) {
+            messages.splice(i, 1);
+          }
+        }
+        emitSSE({ type: 'room_cleared', room: rName });
+        return jsonRes({ ok: true, room: rName, deleted: before - messages.length, keep_decisions: keepDec });
       }
     }
 
@@ -399,11 +438,38 @@
       const r = rooms.get(rName);
       if (!r) return jsonRes({ error: 'room not found' }, 404);
       const body = JSON.parse(init.body || '{}');
+      if (body.project !== undefined) r.project = body.project;
       if (body.topic !== undefined) r.topic = body.topic;
       if (body.autonomy !== undefined) r.autonomy = body.autonomy;
+      if (body.lead_agent !== undefined) r.lead_agent = body.lead_agent;
       const sum = roomSummary(r);
       emitSSE({ type: 'room', room_info: sum });
       return jsonRes(sum);
+    }
+
+    const msgOne = p.match(/^\/api\/messages\/(\d+)$/);
+    if (msgOne) {
+      const id = Number(msgOne[1]);
+      const idx = messages.findIndex(m => m.id === id);
+      if (idx === -1) return jsonRes({ error: 'message not found' }, 404);
+      if (method === 'PATCH') {
+        const body = JSON.parse(init.body || '{}');
+        if (body.body !== undefined) messages[idx].body = String(body.body).trim();
+        if (body.kind) messages[idx].kind = body.kind;
+        messages[idx].edited_at = nowIso(0);
+        emitSSE({ type: 'message_updated', room: messages[idx].room, message: messages[idx] });
+        return jsonRes(messages[idx]);
+      }
+      if (method === 'DELETE') {
+        const room = messages[idx].room;
+        messages.splice(idx, 1);
+        emitSSE({ type: 'message_deleted', room, message_id: id });
+        return jsonRes({ ok: true, id, room });
+      }
+    }
+
+    if (p === '/api/admin/update/check' && method === 'POST') {
+      return jsonRes({ current: '0.2.1', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
     }
 
     const msgResolve = p.match(/^\/api\/messages\/(\d+)\/resolve$/);
@@ -421,6 +487,44 @@
       }
       emitSSE({ type: 'resolved', message: target });
       return jsonRes(target);
+    }
+
+    if (p === '/api/admin/tokens' && method === 'GET') {
+      return jsonRes({ tokens: demoTokens });
+    }
+    if (p === '/api/admin/tokens' && method === 'POST') {
+      const b = JSON.parse(init.body || '{}');
+      const name = String(b.name || '').trim().toLowerCase();
+      if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(name)) return jsonRes({ error: 'invalid principal name' }, 400);
+      if (demoTokens.some(t => t.name === name)) return jsonRes({ error: `principal "${name}" already exists` }, 409);
+      const principal = { name, role: b.role || 'agent', rooms: b.rooms || ['*'], perms: b.perms || ['read', 'post', 'board'] };
+      demoTokens.push(principal);
+      return jsonRes({ principal, token: fakeTok() }, 201);
+    }
+    const adminRot = p.match(/^\/api\/admin\/tokens\/([^/]+)\/rotate$/);
+    if (adminRot && method === 'POST') {
+      const name = decodeURIComponent(adminRot[1]);
+      const principal = demoTokens.find(t => t.name === name);
+      if (!principal) return jsonRes({ error: 'principal not found' }, 404);
+      return jsonRes({ principal, token: fakeTok() });
+    }
+    const adminOne = p.match(/^\/api\/admin\/tokens\/([^/]+)$/);
+    if (adminOne) {
+      const name = decodeURIComponent(adminOne[1]);
+      const idx = demoTokens.findIndex(t => t.name === name);
+      if (idx === -1) return jsonRes({ error: 'principal not found' }, 404);
+      if (method === 'PATCH') {
+        const b = JSON.parse(init.body || '{}');
+        if (b.role) demoTokens[idx].role = b.role;
+        if (b.rooms) demoTokens[idx].rooms = b.rooms;
+        if (b.perms) demoTokens[idx].perms = b.perms;
+        return jsonRes({ principal: demoTokens[idx] });
+      }
+      if (method === 'DELETE') {
+        if (name === 'owner') return jsonRes({ error: 'cannot revoke your own active session token' }, 400);
+        demoTokens.splice(idx, 1);
+        return jsonRes({ ok: true, revoked: name });
+      }
     }
 
     return jsonRes({ error: 'demo endpoint not mocked: ' + method + ' ' + p }, 404);
