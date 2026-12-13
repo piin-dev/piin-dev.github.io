@@ -1,0 +1,54 @@
+#!/usr/bin/env node
+// Syncs the real Piin Web UI (internal/piin/ui/*) into ./demo/ with zero manual duplication.
+// Usage:
+//   node scripts/sync-ui.mjs              # reads local ../Piin/internal/piin/ui (falls back to remote)
+//   node scripts/sync-ui.mjs --remote     # fetches directly from piin-mcp/piin main branch
+
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const rootDir = resolve(__dirname, '..');
+const demoDir = join(rootDir, 'demo');
+const localUiDir = resolve(rootDir, '..', 'Piin', 'internal', 'piin', 'ui');
+const remoteBase = 'https://raw.githubusercontent.com/piin-mcp/piin/main/internal/piin/ui';
+
+const FILES = ['index.html', 'app.css', 'state.js', 'markdown.js', 'render.js', 'app.js'];
+const forceRemote = process.argv.includes('--remote');
+const useLocal = !forceRemote && existsSync(join(localUiDir, 'app.js'));
+
+mkdirSync(demoDir, { recursive: true });
+
+async function readSource(name) {
+  if (useLocal) {
+    return readFileSync(join(localUiDir, name), 'utf8');
+  }
+  const url = `${remoteBase}/${name}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`);
+  return await res.text();
+}
+
+function patchDemoHTML(html) {
+  let out = html
+    .replace('href="/assets/app.css"', 'href="./app.css"')
+    .replace(
+      '<script type="module" src="/assets/app.js"></script>',
+      '<script src="./mock-backend.js"></script>\n<script type="module" src="./app.js"></script>'
+    );
+  if (!out.includes('./mock-backend.js') || !out.includes('./app.css')) {
+    throw new Error('Unexpected internal/piin/ui/index.html structure while syncing demo');
+  }
+  return out;
+}
+
+let totalBytes = 0;
+for (const file of FILES) {
+  let content = await readSource(file);
+  if (file === 'index.html') content = patchDemoHTML(content);
+  writeFileSync(join(demoDir, file), content, 'utf8');
+  totalBytes += Buffer.byteLength(content, 'utf8');
+}
+
+console.log(`Synced ${FILES.length} real UI files from ${useLocal ? localUiDir : remoteBase} -> ${demoDir} (${(totalBytes / 1024).toFixed(1)} KiB raw)`);

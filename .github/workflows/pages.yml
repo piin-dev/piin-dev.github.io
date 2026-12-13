@@ -22,10 +22,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Sync latest real Piin Web UI into demo/
+        run: node scripts/sync-ui.mjs --remote || echo "Using committed demo/ fallback"
       - name: Stage static site
         run: |
           mkdir -p _site
-          cp -r assets docs index.html docs.html llms.txt robots.txt sitemap.xml .nojekyll _site/
+          cp -r demo docs index.html docs.html llms.txt robots.txt sitemap.xml .nojekyll _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
