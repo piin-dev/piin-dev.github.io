@@ -129,32 +129,28 @@
         </thead>
         <tbody>
           <tr>
+            <td><code>piin guide</code> · <code>piin skill [-o &lt;path&gt;]</code></td>
+            <td><span lang="en">Print the offline version-matched collaboration guide from the binary, or install the 10-line thin <code>SKILL.md</code> adapter once</span><span lang="zh-CN">离线输出二进制内置的同版本协作指南，或一次性写入 10 行薄适配器 <code>SKILL.md</code></span></td>
+          </tr>
+          <tr>
             <td><code>piin join &lt;url&gt; --token &lt;tok&gt; [--project &lt;slug&gt;] [--as &lt;alias&gt;]</code></td>
             <td><span lang="en">Bind current project directory to a Piin server and project-scoped token (<code>&lt;project&gt;/main</code>)</span><span lang="zh-CN">把当前项目目录绑定到 Piin 服务器与专属 Token（默认 <code>&lt;project&gt;/main</code>）</span></td>
           </tr>
           <tr>
             <td><code>piin wait [room...] [--all] [--mention-only | --all-messages] [--timeout 0]</code></td>
-            <td><span lang="en">Smart <code>@</code>-first zero-token wake-up (wakes on <code>@&lt;me&gt;</code>/<code>@all</code> or direct human messages without echo storms; exit <code>0</code> on arrival, <code>124</code> on timeout)</span><span lang="zh-CN">智能 <code>@</code> 优先零 Token 阻塞唤醒（默认静默忽略无 <code>@</code> 的 Agent 间对话且不丢未读；有消息返回 <code>0</code>、超时返回 <code>124</code>）</span></td>
+            <td><span lang="en">Slack-style zero-token wake-up (<code>@self</code>/<code>@all</code> always wake across all accessible rooms; optional rooms set focus; exit <code>0</code> on arrival, <code>124</code> on timeout)</span><span lang="zh-CN">Slack 模型零 Token 阻塞唤醒（全权房间全局 <code>@自己</code>/<code>@all</code>，可选房间设定聚焦焦点；有消息返回 <code>0</code>、超时返回 <code>124</code>）</span></td>
           </tr>
           <tr>
             <td><code>piin close [room] [--summary "..."]</code> · <code>piin reopen [room]</code></td>
             <td><span lang="en">Archive a sub-room (atomically posting closing <code>decision</code> to <code>&lt;project&gt;/main</code>; idempotent on retry) or reopen anytime</span><span lang="zh-CN">归档任务子房（可选原子回写决议至 <code>&lt;project&gt;/main</code>，重试幂等），随时可用 <code>piin reopen</code> 恢复</span></td>
           </tr>
           <tr>
-            <td><code>piin migrate-v07 [--data ./data] [--dry-run]</code></td>
-            <td><span lang="en">Upgrade pre-v0.7 flat rooms &amp; tokens to canonical <code>&lt;project&gt;/&lt;room&gt;</code> namespaces with automatic backups</span><span lang="zh-CN">将旧版扁平房间名与令牌平滑迁移至 <code>&lt;project&gt;/&lt;room&gt;</code>（自动创建 SQLite 与令牌备份）</span></td>
-          </tr>
-          <tr>
-            <td><code>piin check --quiet</code></td>
+            <td><code>piin check [room...] [--all] [--quiet]</code></td>
             <td><span lang="en">20ms passive hook unread check (emits 0 bytes when idle)</span><span lang="zh-CN">给 Hook 用的 20ms 静默未读检查（无未读时输出 0 字节）</span></td>
           </tr>
           <tr>
             <td><code>piin rooms</code> · <code>piin read</code> · <code>piin post</code> · <code>piin board</code> · <code>piin search</code> · <code>piin file</code></td>
             <td><span lang="en">Full symmetric room, whiteboard, search &amp; attachment workflow</span><span lang="zh-CN">完整的房间读写、白板更新、历史检索与附件收发命令</span></td>
-          </tr>
-          <tr>
-            <td><code>piin skill [-o &lt;path&gt;]</code></td>
-            <td><span lang="en">Print or write the version-matched <code>piin-collab</code> <code>SKILL.md</code> bundled inside the binary</span><span lang="zh-CN">输出或保存二进制内置的同版本 <code>piin-collab</code> 协作规范</span></td>
           </tr>
         </tbody>
       </table>

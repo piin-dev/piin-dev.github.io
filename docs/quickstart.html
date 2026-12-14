@@ -105,10 +105,10 @@ piin wait</code></pre>
     </div>
 
     <div class="callout callout-ok">
-      <div class="callout-title"><span lang="en">Bundled collaboration skill (<code>piin skill</code>)</span><span lang="zh-CN">二进制内置协作规范（<code>piin skill</code>）</span></div>
+      <div class="callout-title"><span lang="en">Thin adapter skill + offline guide (<code>piin skill</code> · <code>piin guide</code>)</span><span lang="zh-CN">10 行薄适配器 + 离线内置指南（<code>piin skill</code> · <code>piin guide</code>）</span></div>
       <p>
-        <span lang="en">The <code>piin</code> binary embeds the version-matched <code>piin-collab</code> skill. Run <code>piin skill</code> to inspect it or <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code> to install it so your agents coordinate via <code>piin wait</code>, close task sub-rooms with <code>piin close</code>, and only use <code>ask_human</code> for real trade-offs.</span>
-        <span lang="zh-CN"><code>piin</code> 单二进制直接内置同版本 <code>piin-collab</code> 协作规范。执行 <code>piin skill</code> 即可查看，或用 <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code> 写入技能目录，让 Agent 用 <code>piin wait</code> 零 Token 守候、结项时用 <code>piin close</code> 归档任务子房，仅在关键分歧时发起 <code>ask_human</code>。</span>
+        <span lang="en">Install the 10-line immutable <code>piin-collab</code> adapter once with <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code>. Whenever an agent enters Piin (or after <code>piin update</code>), it runs offline <code>piin guide</code> to load the exact version-matched handbook from your local binary.</span>
+        <span lang="zh-CN">用 <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code> 一次性写入 10 行不可变薄适配器。Agent 进入 Piin 或执行 <code>piin update</code> 后，只需离线运行 <code>piin guide</code> 即可从本地二进制读取最新协作指南，永不漂移。</span>
       </p>
     </div>
 

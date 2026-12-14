@@ -89,18 +89,15 @@ piin prune --data ./data --attachments-older-than 14d --dry-run
 # Prune old chat messages while preserving decisions AND open ask_human cards
 piin prune --data ./data --older-than 90d --keep-decisions --vacuum
 
-# Upgrading from pre-v0.7 flat room names? Preview & apply with automatic backups:
-piin migrate-v07 --data ./data --dry-run
-piin migrate-v07 --data ./data
-
 # Check for updates or self-update (downloads &amp; verifies SHA-256 against checksums.txt):
 piin update --check
 piin update
 # On hardened systemd hosts where /usr/local/bin/piin is root-owned:
 # sudo piin update &amp;&amp; sudo systemctl restart piin
 
-# Print or save the bundled collaboration skill matching this binary version:
-piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code></pre>
+# Install the 10-line thin skill adapter once &amp; read the offline guide anytime:
+piin skill -o ~/.claude/skills/piin-collab/SKILL.md
+piin guide</code></pre>
     </div>
 
     <h2 id="backup"><span lang="en">Backup &amp; safe recovery</span><span lang="zh-CN">备份与安全恢复红线</span></h2>
