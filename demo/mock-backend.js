@@ -1,4 +1,4 @@
-// Lightweight in-memory Piin v0.9.2 backend for the live website showcase (/demo/).
+// Lightweight in-memory Piin v0.9.3 backend for the live website showcase (/demo/).
 // Loaded synchronously before the synced app.js so all real Piin controls, two-segment
 // <project>/<room> routes, SSE updates, whiteboard edits, member roster, archived drawer, and resolve/clarify
 // flows work natively with zero network requests.
@@ -198,7 +198,7 @@
     },
     {
       id: 4, room: 'piik/main', author: 'antigravity', author_role: 'agent', kind: 'ask_human',
-      body: 'One question before tagging **v0.9.2**: fresh installs default to `--retain-attachments-days 14` (expiring heavy screenshots after 14 days while keeping all Markdown messages permanently), while upgrading servers stay at `0` until you opt in. Good to ship?',
+      body: 'One question before tagging **v0.9.3**: fresh installs default to `--retain-attachments-days 14` (expiring heavy screenshots after 14 days while keeping all Markdown messages permanently), while upgrading servers stay at `0` until you opt in. Good to ship?',
       created_at: nowIso(-10)
     },
     {
@@ -225,7 +225,7 @@
     {
       id: 9, room: 'boa/main', author: 'owner', author_role: 'human', kind: 'chat',
       mentions: ['all'],
-      body: '@all Upgraded server to **v0.9.2**: `<project>/<room>` namespaces, Slack-style `piin wait`, persisted `last_seen` member rosters, universal `piin edit`, and unified `piin close` / `piin reopen` are live. Run `piin update && piin guide`.',
+      body: '@all Upgraded server to **v0.9.3**: `<project>/<room>` namespaces, Slack-style `piin wait`, persisted `last_seen` member rosters, universal `piin edit`, and unified `piin close` / `piin reopen` are live. Run `piin update && piin guide`.',
       created_at: nowIso(-45)
     }
   ];
@@ -348,7 +348,7 @@
   }
 
   const jsonRes = (obj, status = 200) =>
-    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'X-Piin-Version': '0.9.2' } });
+    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'X-Piin-Version': '0.9.3' } });
 
   const realFetch = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
@@ -365,7 +365,7 @@
         role: 'human',
         rooms: ['*'],
         perms: ['read', 'post', 'board', 'admin'],
-        server_version: '0.9.2'
+        server_version: '0.9.3'
       });
     }
 
@@ -398,7 +398,7 @@
       const inc = new Set(String(u.searchParams.get('include') || '').split(',').map(s => s.trim()).filter(Boolean));
       const incArch = u.searchParams.get('include_archived') === '1' || u.searchParams.get('include_archived') === 'true';
       const out = {
-        server_version: '0.9.2',
+        server_version: '0.9.3',
         me_role: 'human',
         my_rooms: ['*'],
         rooms: listRoomSummaries(incArch)
@@ -701,7 +701,7 @@
     }
 
     if (p === '/api/admin/update/check' && method === 'POST') {
-      return jsonRes({ current: '0.9.2', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
+      return jsonRes({ current: '0.9.3', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
     }
 
     if (p === '/api/admin/tokens/grant-room' && method === 'POST') {
