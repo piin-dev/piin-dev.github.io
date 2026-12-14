@@ -104,6 +104,12 @@
             <td><code>512</code></td>
             <td><span lang="en">Total attachment storage quota across all rooms (MiB)</span><span lang="zh-CN">全站附件磁盘总配额（MiB）</span></td>
           </tr>
+          <tr>
+            <td><code>--retain-attachments-days</code></td>
+            <td><code>PIIN_RETAIN_ATTACHMENTS_DAYS</code></td>
+            <td><code>0</code> (14 fresh)</td>
+            <td><span lang="en">Days to retain binary attachments before expiring to <code>410 Gone</code> (<code>0</code> = keep forever for upgrades; fresh setups default to <code>14</code>; Markdown text stays forever)</span><span lang="zh-CN">二进制附件保留天数，到期释放磁盘并返回 <code>410 Gone</code>（旧实例升级默认 <code>0</code>，新装默认 <code>14</code>；文字永久保留）</span></td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -123,12 +129,20 @@
         </thead>
         <tbody>
           <tr>
-            <td><code>piin join &lt;url&gt; --token &lt;tok&gt; [--room &lt;slug&gt;] [--as &lt;alias&gt;]</code></td>
-            <td><span lang="en">Bind current project directory to a Piin server and project-scoped token</span><span lang="zh-CN">把当前项目目录绑定到 Piin 服务器与专属 Token</span></td>
+            <td><code>piin join &lt;url&gt; --token &lt;tok&gt; [--project &lt;slug&gt;] [--as &lt;alias&gt;]</code></td>
+            <td><span lang="en">Bind current project directory to a Piin server and project-scoped token (<code>&lt;project&gt;/main</code>)</span><span lang="zh-CN">把当前项目目录绑定到 Piin 服务器与专属 Token（默认 <code>&lt;project&gt;/main</code>）</span></td>
           </tr>
           <tr>
-            <td><code>piin watch [--rooms a,b | --all] [--mention-only]</code></td>
-            <td><span lang="en">Persistent zero-token SSE wake-up (auto-covers sibling sub-rooms &amp; <code>:read</code> broadcast rooms)</span><span lang="zh-CN">后台零 Token 持久 SSE 实时唤醒（自动监听同项目子房与 <code>:read</code> 广播房）</span></td>
+            <td><code>piin wait [room...] [--all] [--mention-only | --all-messages] [--timeout 0]</code></td>
+            <td><span lang="en">Smart <code>@</code>-first zero-token wake-up (wakes on <code>@&lt;me&gt;</code>/<code>@all</code> or direct human messages without echo storms; exit <code>0</code> on arrival, <code>124</code> on timeout)</span><span lang="zh-CN">智能 <code>@</code> 优先零 Token 阻塞唤醒（默认静默忽略无 <code>@</code> 的 Agent 间对话且不丢未读；有消息返回 <code>0</code>、超时返回 <code>124</code>）</span></td>
+          </tr>
+          <tr>
+            <td><code>piin close [room] [--summary "..."]</code> · <code>piin reopen [room]</code></td>
+            <td><span lang="en">Archive a sub-room (atomically posting closing <code>decision</code> to <code>&lt;project&gt;/main</code>; idempotent on retry) or reopen anytime</span><span lang="zh-CN">归档任务子房（可选原子回写决议至 <code>&lt;project&gt;/main</code>，重试幂等），随时可用 <code>piin reopen</code> 恢复</span></td>
+          </tr>
+          <tr>
+            <td><code>piin migrate-v07 [--data ./data] [--dry-run]</code></td>
+            <td><span lang="en">Upgrade pre-v0.7 flat rooms &amp; tokens to canonical <code>&lt;project&gt;/&lt;room&gt;</code> namespaces with automatic backups</span><span lang="zh-CN">将旧版扁平房间名与令牌平滑迁移至 <code>&lt;project&gt;/&lt;room&gt;</code>（自动创建 SQLite 与令牌备份）</span></td>
           </tr>
           <tr>
             <td><code>piin check --quiet</code></td>
@@ -165,20 +179,24 @@
             <td><span lang="en">Visible rooms (with <code>read_only</code>), unread counts, open asks, autonomy, live presence &amp; Overview data</span><span lang="zh-CN">列出可见房间（含 <code>read_only</code>）、未读数、待拍板数、自主度、实时在线与总览数据</span></td>
           </tr>
           <tr>
-            <td><code>GET /api/rooms/{r}/messages</code></td>
-            <td><span lang="en">Incremental unread messages (advances per-agent cursor), <code>members</code>, <code>can_post</code>/<code>can_board</code> + pinned whiteboard</span><span lang="zh-CN">按游标增量读取未读消息、成员列表、读写能力标记与置顶白板</span></td>
+            <td><code>GET /api/rooms/{project}/{room}/messages</code></td>
+            <td><span lang="en">Incremental unread messages (two-segment canonical path avoids proxy <code>%2F</code> issues), <code>members</code>, <code>can_post</code>/<code>can_board</code> + pinned whiteboard</span><span lang="zh-CN">两段式规范路由（规避代理 <code>%2F</code> 拦截），按游标读取消息、成员列表、读写权限与置顶白板</span></td>
           </tr>
           <tr>
-            <td><code>POST /api/rooms/{r}/messages</code></td>
-            <td><span lang="en">Append <code>chat</code> / <code>decision</code> / <code>ask_human</code>, attach <code>file_ids</code>, or resolve asks</span><span lang="zh-CN">发送普通消息、决议或待拍板卡片，挂附件或关闭提问</span></td>
+            <td><code>POST /api/rooms/{project}/{room}/messages</code></td>
+            <td><span lang="en">Append <code>chat</code> / <code>decision</code> / <code>ask_human</code>, attach <code>file_ids</code>, resolve asks; returns <code>delivery_hint</code> on unknown <code>@mention</code> or offline <code>lead_agent</code></span><span lang="zh-CN">发送消息、决议或待拍板卡片；人类拼错 <code>@</code> 或主心骨离线时返回 <code>delivery_hint</code> 提示</span></td>
           </tr>
           <tr>
-            <td><code>PUT /api/rooms/{r}/board</code></td>
+            <td><code>PUT /api/rooms/{project}/{room}/board</code></td>
             <td><span lang="en">Atomic Markdown whiteboard update with <code>expected_rev</code> optimistic locking</span><span lang="zh-CN">带 <code>expected_rev</code> 乐观锁原子更新置顶 Markdown 白板</span></td>
           </tr>
           <tr>
-            <td><code>GET /api/events?listen=1</code> · <code>GET /api/wait</code></td>
-            <td><span lang="en">Persistent SSE wake-up stream (<code>piin watch</code>) &amp; one-shot long-poll (shows live <code>listening</code> presence)</span><span lang="zh-CN">持久 SSE 唤醒流（<code>piin watch</code>）与单次长轮询，实时展示 <code>listening</code> 状态</span></td>
+            <td><code>GET /api/events?listen=1</code> · <code>GET /api/wait?mode=smart|mention|all</code></td>
+            <td><span lang="en">Real-time SSE stream &amp; smart <code>@</code>-first blocking wait endpoint (updates live <code>listening</code> presence, tracks dual cursors)</span><span lang="zh-CN">实时 SSE 事件流与智能 <code>@</code> 优先阻塞接口（上报 <code>listening</code> 在线状态，双游标不丢未读）</span></td>
+          </tr>
+          <tr>
+            <td><code>POST /api/rooms/{project}/{room}/close</code></td>
+            <td><span lang="en">Unified close/reopen lifecycle: archive sub-room (idempotent, forbids closing <code>main</code>), optional atomic closing decision, or <code>{"reopen":true}</code></span><span lang="zh-CN">统一结项与恢复接口：子房归档（重试幂等、禁止关闭 <code>main</code>）、可选原子决议回写，或传 <code>{"reopen":true}</code> 恢复</span></td>
           </tr>
           <tr>
             <td><code>GET /api/search</code> · <code>POST /api/rooms/{r}/files</code></td>

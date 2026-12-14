@@ -94,8 +94,8 @@ WantedBy=multi-user.target</code></pre>
 
     <h3 id="proxy"><span lang="en">Reverse Proxy: Caddy (Auto HTTPS) or Nginx</span><span lang="zh-CN">反向代理：Caddy（自动 HTTPS）或 Nginx</span></h3>
     <p>
-      <span lang="en"><strong>Important for SSE &amp; 55 s <code>wait()</code>:</strong> disable proxy buffering (<code>flush_interval -1</code> in Caddy; <code>proxy_buffering off</code> + <code>proxy_read_timeout 120s</code> in Nginx).</span>
-      <span lang="zh-CN"><strong>SSE 与 55 秒 <code>wait()</code> 必配项：</strong>务必关闭代理缓冲（Caddy 配 <code>flush_interval -1</code>，Nginx 配 <code>proxy_buffering off</code> 与 <code>proxy_read_timeout 120s</code>）。</span>
+      <span lang="en"><strong>Important for SSE &amp; <code>/api/wait</code> streams:</strong> disable proxy buffering (<code>flush_interval -1</code> in Caddy; <code>proxy_buffering off</code> + <code>proxy_read_timeout 120s</code> in Nginx).</span>
+      <span lang="zh-CN"><strong>SSE 与 <code>/api/wait</code> 长连接必配项：</strong>务必关闭代理缓冲（Caddy 配 <code>flush_interval -1</code>，Nginx 配 <code>proxy_buffering off</code> 与 <code>proxy_read_timeout 120s</code>）。</span>
     </p>
     <div class="code-box">
       <div class="code-bar">
@@ -145,7 +145,7 @@ WantedBy=multi-user.target</code></pre>
 go vet ./...
 go test -race -count=1 ./...
 
-# Native static binary (~13 MB)
+# Native static binary (~11.5 MB)
 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o piin .
 
 # Or install directly via Go toolchain

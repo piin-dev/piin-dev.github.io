@@ -63,7 +63,7 @@
 
     <h2 id="fly"><span lang="en">Fly.io (<code>fly.toml</code>)</span><span lang="zh-CN">Fly.io 部署（内置 <code>fly.toml</code>）</span></h2>
     <p>
-      <span lang="en">The shipped <a href="https://github.com/piin-dev/piin/blob/main/fly.toml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>fly.toml</code></a> keeps 1 machine always on (<code>auto_stop_machines = "off"</code>, <code>min_machines_running = 1</code>) for SQLite single-writer safety and responsive SSE / <code>piin watch</code> streams:</span>
+      <span lang="en">The shipped <a href="https://github.com/piin-dev/piin/blob/main/fly.toml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>fly.toml</code></a> keeps 1 machine always on (<code>auto_stop_machines = "off"</code>, <code>min_machines_running = 1</code>) for SQLite single-writer safety and responsive SSE / <code>piin wait</code> streams:</span>
       <span lang="zh-CN">仓库内置的 <a href="https://github.com/piin-dev/piin/blob/main/fly.toml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>fly.toml</code></a> 默认保持单实例常驻（<code>auto_stop_machines = "off"</code>、<code>min_machines_running = 1</code>、强制 HTTPS），保证 SQLite 写入安全且长连接不断开：</span>
     </p>
     <div class="code-box">

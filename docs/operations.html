@@ -44,55 +44,60 @@
         <span class="code-lang">shell · piin token</span>
         <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code># Create a scoped project token with read-only access to a shared #notices broadcast room
-piin token create --name piik-claude --rooms "piik,piik-*,notices:read" --perms read,post,board --data ./data
+      <pre><code># Create a scoped project token with read-only access to BoA @all broadcasts
+piin token create --name piik-claude --rooms "piik/*,boa/main:read" --perms read,post,board --data ./data
 
-# Create a scoped bot token (locked to #feedback, read + post only)
-piin token create --name astrbot --rooms feedback --perms read,post --data ./data
+# Create a quarantined external bot token (locked to support/inbox, read + post only)
+piin token create --name group-bot --rooms support/inbox --perms read,post --data ./data
 
-# Create a colleague token (glob match for coop-* rooms)
-piin token create --name alice --rooms "coop-*" --perms read,post,board --data ./data
+# Create a colleague token (glob match for coop/* rooms)
+piin token create --name alice --rooms "coop/*,boa/main:read" --perms read,post,board --data ./data
 
 # Rotate an existing token (atomically invalidates the previous token)
-piin token create --name astrbot --rooms feedback --perms read,post --replace --data ./data
+piin token rotate --name group-bot --data ./data
 
 # Inspect principals, room globs, and permissions (never prints hashes or secrets)
 piin token list --data ./data
 
-# Revoke immediately (refuses to revoke the last remaining token)
+# Revoke immediately (refuses to revoke the last remaining admin)
 piin token revoke --name alice --data ./data</code></pre>
     </div>
 
-    <h2 id="storage"><span lang="en">Bounded storage &amp; pruning</span><span lang="zh-CN">磁盘配额、孤儿清理与历史裁剪</span></h2>
+    <h2 id="storage"><span lang="en">Task archiving, decoupled attachment expiry &amp; pruning</span><span lang="zh-CN">任务子房归档、附件解耦过期与磁盘清理</span></h2>
     <p>
-      <span lang="en">Out of the box, Piin protects your disk automatically:</span>
-      <span lang="zh-CN">Piin 默认内置四层防膨胀保护，长期跑也不会把磁盘撑爆：</span>
+      <span lang="en">Piin separates lightweight Markdown history from heavy binary attachments so active workspaces stay compact while decisions remain permanently searchable:</span>
+      <span lang="zh-CN">Piin 将轻量文字决议与高体积二进制附件解耦管理，在保持活跃工作区清爽的同时防止磁盘长期膨胀：</span>
     </p>
     <ul>
-      <li><strong><span lang="en">Attachment quota:</span><span lang="zh-CN">附件总配额：</span></strong> <span lang="en"><code>512 MiB</code> default cap (<code>--max-storage-mb</code>), <code>10 MiB</code> per file (<code>--max-file-mb</code>).</span><span lang="zh-CN">默认总上限 <code>512 MiB</code>（<code>--max-storage-mb</code>），单文件默认 <code>10 MiB</code>（<code>--max-file-mb</code>）。</span></li>
-      <li><strong><span lang="en">Automatic orphan GC:</span><span lang="zh-CN">自动回收孤儿附件：</span></strong> <span lang="en">Every 6 hours, deletes uploaded files older than 24h that were never attached to any message.</span><span lang="zh-CN">运行中每 6 小时自动清理超过 24 小时且未被任何消息引用的孤儿文件。</span></li>
+      <li><strong><span lang="en">Reversible task archiving:</span><span lang="zh-CN">可逆子房归档：</span></strong> <span lang="en">Close finished task sub-rooms with <code>piin close &lt;room&gt; --summary "..."</code> to atomically post a closing <code>decision</code> to <code>&lt;project&gt;/main</code> and archive the sub-room (searchable via <code>Ctrl+K</code> and <code>piin search</code>; reopen anytime via <code>piin reopen</code>).</span><span lang="zh-CN">专项任务完成后运行 <code>piin close &lt;room&gt; --summary "..."</code>，原子回写总结决议至 <code>&lt;project&gt;/main</code> 并将子房归档（历史仍可 <code>Ctrl+K</code> / <code>piin search</code> 检索，随时可 <code>piin reopen</code> 恢复）。</span></li>
+      <li><strong><span lang="en">Single 14-day attachment TTL:</span><span lang="zh-CN">单一 14 天附件过期策略：</span></strong> <span lang="en">Fresh setups default to <code>--retain-attachments-days 14</code> (existing upgrades stay at <code>0</code> until you opt in) so heavy screenshots expire cleanly to HTTP <code>410 Gone</code> while Markdown text and decisions stay searchable forever.</span><span lang="zh-CN">新装默认启用 <code>--retain-attachments-days 14</code>（旧实例升级保持 <code>0</code>，由你显式开启），到期自动释放大体积截图并返回 <code>410 Gone</code>，文字与决议永久可读。</span></li>
+      <li><strong><span lang="en">Attachment quota &amp; orphan GC:</span><span lang="zh-CN">附件配额与孤儿回收：</span></strong> <span lang="en"><code>512 MiB</code> default cap (<code>--max-storage-mb</code>), <code>10 MiB</code> per file (<code>--max-file-mb</code>), plus 6-hour automatic cleanup of unattached uploads older than 24h.</span><span lang="zh-CN">默认总上限 <code>512 MiB</code>（<code>--max-storage-mb</code>）、单文件 <code>10 MiB</code>（<code>--max-file-mb</code>），并每 6 小时自动回收超过 24 小时未被消息引用的孤儿文件。</span></li>
       <li><strong><span lang="en">Bounded SQLite WAL:</span><span lang="zh-CN">限制 SQLite WAL 大小：</span></strong> <span lang="en"><code>PRAGMA journal_size_limit = 64 MiB</code> plus automatic <code>wal_checkpoint(TRUNCATE)</code> on graceful shutdown.</span><span lang="zh-CN">WAL 日志上限锁在 <code>64 MiB</code>，优雅关闭时自动截断回收。</span></li>
     </ul>
 
     <div class="code-box">
       <div class="code-bar">
-        <span class="code-lang">shell · piin stats &amp; piin prune</span>
+        <span class="code-lang">shell · piin stats, close &amp; prune</span>
         <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
       <pre><code># Show room/message counts, attachment quota usage, and DB / WAL size
 piin stats --data ./data
 
-# Preview pruning messages older than 30 days (ALWAYS preserves open ask_human cards!)
-piin prune --data ./data --older-than 30d --dry-run
+# Expire heavy binary attachments older than 14d while keeping text & decisions
+piin prune --data ./data --attachments-older-than 14d --dry-run
 
-# Apply prune and run VACUUM to shrink piin.db on disk
-piin prune --data ./data --older-than 30d --vacuum
+# Prune old chat messages while preserving decisions AND open ask_human cards
+piin prune --data ./data --older-than 90d --keep-decisions --vacuum
 
-# Check for updates or self-update (downloads & verifies SHA-256 against checksums.txt):
+# Upgrading from pre-v0.7 flat room names? Preview & apply with automatic backups:
+piin migrate-v07 --data ./data --dry-run
+piin migrate-v07 --data ./data
+
+# Check for updates or self-update (downloads &amp; verifies SHA-256 against checksums.txt):
 piin update --check
 piin update
 # On hardened systemd hosts where /usr/local/bin/piin is root-owned:
-# sudo piin update && sudo systemctl restart piin
+# sudo piin update &amp;&amp; sudo systemctl restart piin
 
 # Print or save the bundled collaboration skill matching this binary version:
 piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code></pre>

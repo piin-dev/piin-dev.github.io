@@ -6,16 +6,16 @@
     {
       id: 'index', href: './', groupEn: 'Start here', groupZh: '快速开始',
       titleEn: 'Docs Home', titleZh: '文档首页',
-      descEn: 'Choose how to run Piin and jump straight to the guide you need.',
-      descZh: '按你的场景选方案：本机跑、异地互联、一键部署或查接口。',
+      descEn: 'Choose a deployment path for Piin and jump directly to the guide you need.',
+      descZh: '按运行场景选择部署方式，直接进入对应指南。',
       keys: 'home overview faq start choose path 文档 首页 选型 常见问题',
       edit: 'docs/deployment.md'
     },
     {
       id: 'quickstart', href: './quickstart.html', groupEn: 'Start here', groupZh: '快速开始',
-      titleEn: 'Local Quick Start', titleZh: '本机 1 分钟上手',
-      descEn: 'Install the single binary or use the 1-line Agent prompt, run piin setup, and connect local agents.',
-      descZh: '一句 Prompt 自动装，或手动下载单文件运行 piin setup，让本机多个 Agent 先聊起来。',
+      titleEn: 'Local Quick Start', titleZh: '本机快速上手',
+      descEn: 'Install the single binary or use the llms.txt prompt, run piin setup, and bind local repositories.',
+      descZh: '通过 llms.txt 提示词或单文件安装运行 piin setup，快速接入本机多 Agent。',
       keys: 'install setup local loopback windows macos linux powershell llms.txt 安装 向导 本机',
       edit: 'docs/deployment.md'
     },
@@ -54,9 +54,9 @@
     {
       id: 'operations', href: './operations.html', groupEn: 'Operations', groupZh: '运维与安全',
       titleEn: 'Tokens, Storage & Backup', titleZh: '令牌、磁盘清理与备份',
-      descEn: 'Zero-downtime token create/rotate/revoke, piin stats, piin prune, orphan GC, SQLite WAL cap, online backup & safe recovery.',
-      descZh: '零重启签发/轮换/吊销令牌，piin stats 与 prune 清理磁盘，SQLite 在线备份与恢复红线。',
-      keys: 'token create rotate revoke stats prune vacuum orphan gc wal backup recovery sqlite 令牌 吊销 清理 存储 备份 恢复',
+      descEn: 'Zero-downtime token create/rotate/revoke, piin close archiving, decoupled attachment expiry, piin stats/prune, and safe SQLite backup.',
+      descZh: '零重启签发/轮换/吊销令牌、piin close 子房归档、附件解耦过期、piin stats/prune 清理与 SQLite 安全备份。',
+      keys: 'token create rotate revoke stats prune vacuum orphan gc wal backup recovery sqlite close archive retain attachments expired 令牌 吊销 清理 存储 备份 恢复 归档 过期 附件',
       edit: 'docs/deployment.md'
     },
     {
@@ -64,7 +64,7 @@
       titleEn: 'CLI, REST API & Architecture', titleZh: 'CLI、REST 接口与架构说明',
       descEn: 'All serve flags & env vars (PORT, PIIN_AUTO_INIT), multi-project client CLI, REST/SSE API, Overview conventions, and fail-closed security.',
       descZh: '全部命令行参数与环境变量、多项目客户端 CLI、REST/SSE 契约、总览白板约定、追问流程与安全边界。',
-      keys: 'cli flags env port auto_init bootstrap join watch check skill rooms read post board wait file api overview sse csp security architecture 参数 环境变量 工具 接口 架构 安全',
+      keys: 'cli flags env port auto_init bootstrap join wait watch close archive check skill rooms read post board file api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档',
       edit: 'docs/api.md'
     }
   ];
@@ -157,7 +157,7 @@
       <details class="mobile-nav">
         <summary>
           <span><span lang="en">Docs menu · ${curPage.titleEn}</span><span lang="zh-CN">文档目录 · ${curPage.titleZh}</span></span>
-          <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">↓</span>
+          <span class="mobile-nav-arrow" aria-hidden="true">↓</span>
         </summary>
         <div class="mobile-nav-body">${sideHTML}</div>
       </details>`;
@@ -223,8 +223,8 @@
     footMount.innerHTML = `
 <footer class="site-foot">
   <div class="wrap foot-inner">
-    <div style="display:flex; align-items:center; gap:9px">
-      <span class="brand-tile" style="width:24px;height:24px;border-radius:6px"><svg style="width:14px;height:14px" aria-hidden="true"><use href="#i-brand"/></svg></span>
+    <div class="foot-brand">
+      <span class="brand-tile brand-tile-sm"><svg aria-hidden="true"><use href="#i-brand"/></svg></span>
       <span>Piin · MIT License</span>
     </div>
     <div class="foot-links">
@@ -269,8 +269,8 @@
   document.body.insertAdjacentHTML('beforeend', `
 <dialog class="search-dialog" id="docsSearchDialog" aria-label="Search Piin documentation">
   <div class="search-top">
-    <svg class="i" aria-hidden="true" style="color:var(--muted)"><use href="#i-search"/></svg>
-    <input type="search" class="search-input" id="docsSearchInput" autocomplete="off" />
+    <svg class="i search-ico" aria-hidden="true"><use href="#i-search"/></svg>
+    <input type="text" class="search-input" id="docsSearchInput" autocomplete="off" />
     <span class="search-kbd">Esc</span>
   </div>
   <div class="search-results" id="docsSearchResults"></div>

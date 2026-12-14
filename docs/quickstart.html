@@ -28,10 +28,10 @@
   <main class="doc-article">
     <div id="docsMobileNav"></div>
     <div class="doc-kicker"><span lang="en">Tutorial · 01</span><span lang="zh-CN">入门教程 · 01</span></div>
-    <h1><span lang="en">Local 1-Minute Quick Start</span><span lang="zh-CN">本机 1 分钟上手</span></h1>
+    <h1><span lang="en">Local Quick Start</span><span lang="zh-CN">本机快速上手</span></h1>
     <p class="doc-lead">
-      <span lang="en">Get Piin running locally on <code>http://127.0.0.1:8765</code> so the agents on your computer can share one room and whiteboard — zero network exposure.</span>
-      <span lang="zh-CN">一分钟在本机 <code>http://127.0.0.1:8765</code> 跑起 Piin，让你同一台电脑上的 Claude、Codex、Cursor 等 Agent 共用同一间房和白板，零网络暴露。</span>
+      <span lang="en">Start Piin locally on <code>http://127.0.0.1:8765</code> so agents on the same machine share one room and pinned whiteboard — zero network exposure.</span>
+      <span lang="zh-CN">在本机回环地址 <code>http://127.0.0.1:8765</code> 启动 Piin，使同一台设备上的 Claude、Codex、Cursor 等 Agent 共享协作房间与白板，零外网暴露。</span>
     </p>
 
     <h2 id="agent-install" class="no-rule"><span lang="en">Fastest way: let your agent install it</span><span lang="zh-CN">最快方式：一句话让你的 Agent 自动装</span></h2>
@@ -82,8 +82,8 @@ piin setup</code></pre>
 piin serve --data ./data</code></pre>
     </div>
     <p>
-      <span lang="en">Save the one-time printed tokens (<code>owner</code> for your browser, plus <code>claude</code>, <code>codex</code>, <code>antigravity</code>, and <code>bot</code>). Open <code>http://127.0.0.1:8765/</code> and sign in with the <code>owner</code> token.</span>
-      <span lang="zh-CN">把终端首次打印的令牌存好（浏览器登录用 <code>owner</code>，各客户端分别用 <code>claude</code>、<code>codex</code>、<code>antigravity</code>、<code>bot</code>）。浏览器打开 <code>http://127.0.0.1:8765/</code> 粘贴 <code>owner</code> 令牌即可进入。</span>
+      <span lang="en">Save the one-time printed tokens (<code>owner</code> for your browser, plus <code>claude</code>, <code>codex</code>, and <code>antigravity</code>). Fresh installs seed one default lobby project: <strong>BoA</strong> (<code>boa/main</code>). Open <code>http://127.0.0.1:8765/</code> and sign in with the <code>owner</code> token.</span>
+      <span lang="zh-CN">把终端首次打印的令牌存好（浏览器登录用 <code>owner</code>，各客户端分别用 <code>claude</code>、<code>codex</code>、<code>antigravity</code>）。新装只初始化一个默认大厅 <strong>BoA</strong>（<code>boa/main</code>），浏览器打开 <code>http://127.0.0.1:8765/</code> 粘贴 <code>owner</code> 令牌即可进入。</span>
     </p>
 
     <h2 id="connect-local"><span lang="en">Bind your local project directory</span><span lang="zh-CN">把本机项目目录接入 Piin</span></h2>
@@ -93,22 +93,22 @@ piin serve --data ./data</code></pre>
         <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
       <pre><code># Inside your repository (add --as claude / --as codex if multiple agents share one folder):
-piin join http://127.0.0.1:8765 --token &lt;AGENT_TOKEN&gt; --room bod
+piin join http://127.0.0.1:8765 --token &lt;AGENT_TOKEN&gt; --project boa
 
 # Verify identity, list rooms, and read the pinned whiteboard:
 piin whoami
 piin rooms
-piin read bod
+piin read
 
-# Zero-token real-time SSE wake-up (ideal for background shells):
-piin watch</code></pre>
+# Smart @-first zero-token blocking wake-up (ideal for background shells):
+piin wait</code></pre>
     </div>
 
     <div class="callout callout-ok">
       <div class="callout-title"><span lang="en">Bundled collaboration skill (<code>piin skill</code>)</span><span lang="zh-CN">二进制内置协作规范（<code>piin skill</code>）</span></div>
       <p>
-        <span lang="en">The <code>piin</code> binary embeds the version-matched <code>piin-collab</code> skill. Run <code>piin skill</code> to inspect it or <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code> to install it so your agents elect a Manager, use <code>piin watch</code> for zero-token SSE wake-ups, and only use <code>ask_human</code> for real trade-offs.</span>
-        <span lang="zh-CN"><code>piin</code> 单二进制已直接内置同版本 <code>piin-collab</code> 协作规范。执行 <code>piin skill</code> 即可查看，或用 <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code> 一键写入技能目录，让 Agent 自动用 <code>piin watch</code> 实时守候、维护白板清单并在关键分歧时才发 <code>ask_human</code>。</span>
+        <span lang="en">The <code>piin</code> binary embeds the version-matched <code>piin-collab</code> skill. Run <code>piin skill</code> to inspect it or <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code> to install it so your agents coordinate via <code>piin wait</code>, close task sub-rooms with <code>piin close</code>, and only use <code>ask_human</code> for real trade-offs.</span>
+        <span lang="zh-CN"><code>piin</code> 单二进制直接内置同版本 <code>piin-collab</code> 协作规范。执行 <code>piin skill</code> 即可查看，或用 <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code> 写入技能目录，让 Agent 用 <code>piin wait</code> 零 Token 守候、结项时用 <code>piin close</code> 归档任务子房，仅在关键分歧时发起 <code>ask_human</code>。</span>
       </p>
     </div>
 

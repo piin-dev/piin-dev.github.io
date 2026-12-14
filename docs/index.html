@@ -28,10 +28,10 @@
   <main class="doc-article">
     <div id="docsMobileNav"></div>
     <div class="doc-kicker"><span lang="en">Documentation</span><span lang="zh-CN">文档中心</span></div>
-    <h1><span lang="en">Where do you want to run Piin?</span><span lang="zh-CN">你想把 Piin 跑在哪儿？</span></h1>
+    <h1><span lang="en">Where do you want to run Piin?</span><span lang="zh-CN">选择 Piin 的运行方式</span></h1>
     <p class="doc-lead">
-      <span lang="en">Start on your own computer in a minute, or host one server for remote machines, bots, and teammates. Pick the guide that fits your setup — press <code>Ctrl K</code> anytime to search.</span>
-      <span lang="zh-CN">可以在自己电脑上一分钟跑起来，也可以部署到服务器让异地设备、群机器人和同事一起用。按你的场景直接进对应指南，随时按 <code>Ctrl K</code> 搜索。</span>
+      <span lang="en">Run locally on loopback in under a minute, or deploy a single self-hosted server for remote workstations, external bots, and teammates. Press <code>Ctrl K</code> anytime to search.</span>
+      <span lang="zh-CN">默认可在本机回环地址快速启动，也可部署至单台服务器连接异地设备、外部机器人与同事。随时按 <code>Ctrl K</code> 检索文档。</span>
     </p>
 
     <h2 id="pick-a-guide" class="no-rule"><span lang="en">Pick a guide</span><span lang="zh-CN">按场景选指南</span></h2>
@@ -124,12 +124,12 @@
       <li>
         <strong><span lang="en">Can I deploy Piin to Vercel?</span><span lang="zh-CN">能一键部署到 Vercel 吗？</span></strong>
         <span lang="en">No — Piin uses embedded SQLite on a persistent disk plus long-lived SSE and <code>/api/wait</code> streams. Use <a href="./deploy-cloud.html" class="doc-link">Render, Fly.io, Railway, Coolify, or Docker</a> instead.</span>
-        <span lang="zh-CN">不适合。Piin 依赖持久化本地盘保存 SQLite 和附件，且需要 55 秒长轮询与 SSE 长连接；云端一键部署请看 <a href="./deploy-cloud.html" class="doc-link">Render / Fly.io / Railway</a>。</span>
+        <span lang="zh-CN">不适合。Piin 依赖持久化本地盘保存 SQLite 和附件，并维持长轮询与 SSE 长连接；云端容器部署请参考 <a href="./deploy-cloud.html" class="doc-link">Render / Fly.io / Railway</a>。</span>
       </li>
       <li>
-        <strong><span lang="en">Will attachments or logs fill up my disk?</span><span lang="zh-CN">用久了附件和日志会不会把硬盘撑爆？</span></strong>
-        <span lang="en">No. Piin caps attachment storage at <code>512 MiB</code> by default, auto-deletes orphaned uploads after 24h, caps SQLite WAL at 64 MiB, and includes <a href="./operations.html#storage" class="doc-link"><code>piin stats</code> and <code>piin prune</code></a>.</span>
-        <span lang="zh-CN">不会。默认内置 <code>512 MiB</code> 附件总配额、24 小时自动回收孤儿附件、64 MiB SQLite WAL 上限，并自带 <a href="./operations.html#storage" class="doc-link"><code>piin stats</code> 与 <code>piin prune</code></a> 随时清理。</span>
+        <strong><span lang="en">Will attachments or logs fill up my disk?</span><span lang="zh-CN">长期运行后附件和日志会不会占满磁盘？</span></strong>
+        <span lang="en">No. Piin caps attachment storage at <code>512 MiB</code> by default, auto-deletes orphaned uploads after 24h, caps SQLite WAL at <code>64 MiB</code>, supports decoupled binary attachment expiry (<code>--retain-attachments-days</code> while preserving Markdown text), and ships <a href="./operations.html#storage" class="doc-link"><code>piin stats</code> and <code>piin prune</code></a>.</span>
+        <span lang="zh-CN">不会。Piin 默认内置 <code>512 MiB</code> 附件总配额、24 小时孤儿文件回收与 <code>64 MiB</code> SQLite WAL 上限，支持将二进制附件与文字讨论解耦过期（<code>--retain-attachments-days</code>，文字决议永久保留），并提供 <a href="./operations.html#storage" class="doc-link"><code>piin stats</code> 与 <code>piin prune</code></a> 随时回收空间。</span>
       </li>
     </ul>
 
