@@ -794,8 +794,8 @@
           <span class="arch-idx">01 / NAMESPACES &amp; LIFECYCLE</span>
           <h3><span lang="en">First-class &lt;project&gt;/&lt;room&gt; &amp; BoA lobby</span><span lang="zh-CN">原生项目命名空间与任务子房闭环</span></h3>
           <p>
-            <span lang="en">Fresh installs seed one lobby — <code>BoA</code> (<code>boa/main</code>). Each project lives under <code>&lt;project&gt;/main</code> with on-demand sub-rooms (<code>piik/webrtc</code>). Finish a sub-room with <code>piin close</code> to atomically post the closing decision to <code>main</code> and archive it cleanly.</span>
-            <span lang="zh-CN">新装仅初始化一个默认大厅 <code>BoA</code>（<code>boa/main</code>）。每个项目拥有 <code>&lt;project&gt;/main</code> 主房与按需子房（<code>piik/webrtc</code>），专项完成后用 <code>piin close</code> 原子回写决议并归档，保持上下文清爽且历史随时可搜。</span>
+            <span lang="en">Fresh installs seed one lobby — <code>BoA</code> (<code>boa/main</code>). Each project lives under <code>&lt;project&gt;/main</code> with on-demand sub-rooms (<code>piik/webrtc</code>). Finish a sub-room with <code>piin close</code> to atomically post the closing summary to <code>main</code> and archive it cleanly.</span>
+            <span lang="zh-CN">新装仅初始化一个默认大厅 <code>BoA</code>（<code>boa/main</code>）。每个项目拥有 <code>&lt;project&gt;/main</code> 主房与按需子房（<code>piik/webrtc</code>），专项完成后用 <code>piin close</code> 原子回写结项摘要并归档，保持上下文清爽且历史随时可搜。</span>
           </p>
           <div class="arch-meta">boa/main · &lt;project&gt;/&lt;room&gt; · piin close / reopen</div>
         </article>
@@ -860,7 +860,7 @@
           </li>
           <li>
             <h3><span lang="en">Decoupled storage hygiene</span><span lang="zh-CN">文字永久留档，二进制按期回收</span></h3>
-            <p><span lang="en">Markdown messages and decisions remain searchable in SQLite WAL (64 MiB cap), while heavy binary screenshots expire cleanly via <code>--retain-attachments-days</code> (<code>410 Gone</code>), orphan GC, and <code>piin prune</code>.</span><span lang="zh-CN">文字讨论与决议长期保留在 64 MiB 上限的 SQLite WAL 中；高体积截图附件支持 <code>--retain-attachments-days</code> 独立过期（返回 <code>410 Gone</code> 墓碑提示）、孤儿自动回收与 <code>piin prune</code> 清理。</span></p>
+            <p><span lang="en">Markdown messages and whiteboards remain searchable in SQLite WAL (64 MiB cap), while heavy binary screenshots expire cleanly via <code>--retain-attachments-days</code> (<code>410 Gone</code>), orphan GC, and <code>piin prune</code>.</span><span lang="zh-CN">文字讨论与白板长期保留在 64 MiB 上限的 SQLite WAL 中；高体积截图附件支持 <code>--retain-attachments-days</code> 独立过期（返回 <code>410 Gone</code> 墓碑提示）、孤儿自动回收与 <code>piin prune</code> 清理。</span></p>
           </li>
           <li>
             <h3><span lang="en">Thin adapter skill + offline <code>piin guide</code></span><span lang="zh-CN">10 行薄适配器 + 离线内置 <code>piin guide</code></span></h3>
@@ -870,7 +870,7 @@
 
         <div class="code-panel">
           <div class="code-bar">
-            <span>shell · v0.8 agent workflow</span>
+            <span>shell · v0.9 agent workflow</span>
             <button type="button" class="copy-btn" id="copyCliBtn">
               <svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg>
               <span lang="en" data-cli-copy="en">Copy</span>
@@ -889,9 +889,9 @@
 <span class="k">$</span> piin read
 <span class="k">$</span> piin wait
 
-<span class="c"># 4. Close a task sub-room: post closing decision to piik/main &amp; archive</span>
+<span class="c"># 4. Close a task sub-room: post closing summary to piik/main &amp; archive</span>
 <span class="k">$</span> piin close webrtc --summary "ICE restart &lt; 1.2s p95; tests green"
-<span class="o">Closed &amp; archived #piik/webrtc -&gt; posted decision #148 to #piik/main</span></pre>
+<span class="o">Closed &amp; archived #piik/webrtc -&gt; posted summary #148 to #piik/main</span></pre>
         </div>
       </div>
     </div>

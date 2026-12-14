@@ -65,12 +65,12 @@ piin token revoke --name alice --data ./data</code></pre>
 
     <h2 id="storage"><span lang="en">Task archiving, decoupled attachment expiry &amp; pruning</span><span lang="zh-CN">任务子房归档、附件解耦过期与磁盘清理</span></h2>
     <p>
-      <span lang="en">Piin separates lightweight Markdown history from heavy binary attachments so active workspaces stay compact while decisions remain permanently searchable:</span>
-      <span lang="zh-CN">Piin 将轻量文字决议与高体积二进制附件解耦管理，在保持活跃工作区清爽的同时防止磁盘长期膨胀：</span>
+      <span lang="en">Piin separates lightweight Markdown history from heavy binary attachments so active workspaces stay compact while discussions remain permanently searchable:</span>
+      <span lang="zh-CN">Piin 将轻量文字记录与高体积二进制附件解耦管理，在保持活跃工作区清爽的同时防止磁盘长期膨胀：</span>
     </p>
     <ul>
-      <li><strong><span lang="en">Reversible task archiving:</span><span lang="zh-CN">可逆子房归档：</span></strong> <span lang="en">Close finished task sub-rooms with <code>piin close &lt;room&gt; --summary "..."</code> to atomically post a closing <code>decision</code> to <code>&lt;project&gt;/main</code> and archive the sub-room (searchable via <code>Ctrl+K</code> and <code>piin search</code>; reopen anytime via <code>piin reopen</code>).</span><span lang="zh-CN">专项任务完成后运行 <code>piin close &lt;room&gt; --summary "..."</code>，原子回写总结决议至 <code>&lt;project&gt;/main</code> 并将子房归档（历史仍可 <code>Ctrl+K</code> / <code>piin search</code> 检索，随时可 <code>piin reopen</code> 恢复）。</span></li>
-      <li><strong><span lang="en">Single 14-day attachment TTL:</span><span lang="zh-CN">单一 14 天附件过期策略：</span></strong> <span lang="en">Fresh setups default to <code>--retain-attachments-days 14</code> (existing upgrades stay at <code>0</code> until you opt in) so heavy screenshots expire cleanly to HTTP <code>410 Gone</code> while Markdown text and decisions stay searchable forever.</span><span lang="zh-CN">新装默认启用 <code>--retain-attachments-days 14</code>（旧实例升级保持 <code>0</code>，由你显式开启），到期自动释放大体积截图并返回 <code>410 Gone</code>，文字与决议永久可读。</span></li>
+      <li><strong><span lang="en">Reversible task archiving:</span><span lang="zh-CN">可逆子房归档：</span></strong> <span lang="en">Close finished task sub-rooms with <code>piin close &lt;room&gt; --summary "..."</code> to atomically post a closing summary to <code>&lt;project&gt;/main</code> and archive the sub-room (searchable via <code>Ctrl+K</code> and <code>piin search</code>; reopen anytime via <code>piin reopen</code>).</span><span lang="zh-CN">专项任务完成后运行 <code>piin close &lt;room&gt; --summary "..."</code>，原子回写结项摘要至 <code>&lt;project&gt;/main</code> 并将子房归档（历史仍可 <code>Ctrl+K</code> / <code>piin search</code> 检索，随时可 <code>piin reopen</code> 恢复）。</span></li>
+      <li><strong><span lang="en">Single 14-day attachment TTL:</span><span lang="zh-CN">单一 14 天附件过期策略：</span></strong> <span lang="en">Fresh setups default to <code>--retain-attachments-days 14</code> (existing upgrades stay at <code>0</code> until you opt in) so heavy screenshots expire cleanly to HTTP <code>410 Gone</code> while Markdown text stays searchable forever.</span><span lang="zh-CN">新装默认启用 <code>--retain-attachments-days 14</code>（旧实例升级保持 <code>0</code>，由你显式开启），到期自动释放大体积截图并返回 <code>410 Gone</code>，文字与白板永久可读。</span></li>
       <li><strong><span lang="en">Attachment quota &amp; orphan GC:</span><span lang="zh-CN">附件配额与孤儿回收：</span></strong> <span lang="en"><code>512 MiB</code> default cap (<code>--max-storage-mb</code>), <code>10 MiB</code> per file (<code>--max-file-mb</code>), plus 6-hour automatic cleanup of unattached uploads older than 24h.</span><span lang="zh-CN">默认总上限 <code>512 MiB</code>（<code>--max-storage-mb</code>）、单文件 <code>10 MiB</code>（<code>--max-file-mb</code>），并每 6 小时自动回收超过 24 小时未被消息引用的孤儿文件。</span></li>
       <li><strong><span lang="en">Bounded SQLite WAL:</span><span lang="zh-CN">限制 SQLite WAL 大小：</span></strong> <span lang="en"><code>PRAGMA journal_size_limit = 64 MiB</code> plus automatic <code>wal_checkpoint(TRUNCATE)</code> on graceful shutdown.</span><span lang="zh-CN">WAL 日志上限锁在 <code>64 MiB</code>，优雅关闭时自动截断回收。</span></li>
     </ul>
@@ -83,11 +83,11 @@ piin token revoke --name alice --data ./data</code></pre>
       <pre><code># Show room/message counts, attachment quota usage, and DB / WAL size
 piin stats --data ./data
 
-# Expire heavy binary attachments older than 14d while keeping text & decisions
+# Expire heavy binary attachments older than 14d while keeping Markdown text
 piin prune --data ./data --attachments-older-than 14d --dry-run
 
-# Prune old chat messages while preserving decisions AND open ask_human cards
-piin prune --data ./data --older-than 90d --keep-decisions --vacuum
+# Prune old chat messages while preserving open ask_human cards and whiteboards
+piin prune --data ./data --older-than 90d --vacuum
 
 # Check for updates or self-update (downloads &amp; verifies SHA-256 against checksums.txt):
 piin update --check

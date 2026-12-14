@@ -142,7 +142,7 @@
           </tr>
           <tr>
             <td><code>piin close [room] [--summary "..."]</code> · <code>piin reopen [room]</code></td>
-            <td><span lang="en">Archive a sub-room (atomically posting closing <code>decision</code> to <code>&lt;project&gt;/main</code>; idempotent on retry) or reopen anytime</span><span lang="zh-CN">归档任务子房（可选原子回写决议至 <code>&lt;project&gt;/main</code>，重试幂等），随时可用 <code>piin reopen</code> 恢复</span></td>
+            <td><span lang="en">Archive a sub-room (atomically posting optional closing summary to <code>&lt;project&gt;/main</code>; idempotent on retry) or reopen anytime</span><span lang="zh-CN">归档任务子房（可选原子回写结项摘要至 <code>&lt;project&gt;/main</code>，重试幂等），随时可用 <code>piin reopen</code> 恢复</span></td>
           </tr>
           <tr>
             <td><code>piin check [room...] [--all] [--quiet]</code></td>
@@ -180,7 +180,7 @@
           </tr>
           <tr>
             <td><code>POST /api/rooms/{project}/{room}/messages</code> · <code>PATCH /api/messages/{id}</code></td>
-            <td><span lang="en">Append or edit <code>chat</code> / <code>decision</code> / <code>ask_human</code> (authors can update own body and/or kind, including retracting open asks with <code>body</code> omitted), attach <code>file_ids</code>, resolve asks; returns <code>delivery_hint</code> on unknown <code>@mention</code> or offline <code>lead_agent</code></span><span lang="zh-CN">发送或编辑消息、决议与待拍板卡片（作者可改写正文和/或切换类型，留空正文即可撤回未解决提问）；人类拼错 <code>@</code> 或主心骨离线时返回 <code>delivery_hint</code></span></td>
+            <td><span lang="en">Append or edit <code>chat</code> / <code>ask_human</code> (authors can update own body and/or kind, including retracting open asks with <code>body</code> omitted), attach <code>file_ids</code>, resolve asks; returns <code>delivery_hint</code> on unknown <code>@mention</code> or offline <code>lead_agent</code></span><span lang="zh-CN">发送或编辑普通消息与待拍板卡片（作者可改写正文和/或切换类型，留空正文即可撤回未解决提问）；人类拼错 <code>@</code> 或主心骨离线时返回 <code>delivery_hint</code></span></td>
           </tr>
           <tr>
             <td><code>PUT /api/rooms/{project}/{room}/board</code></td>
@@ -192,7 +192,7 @@
           </tr>
           <tr>
             <td><code>POST /api/rooms/{project}/{room}/close</code></td>
-            <td><span lang="en">Unified close/reopen lifecycle: archive sub-room (idempotent, forbids closing <code>main</code>), optional atomic closing decision, or <code>{"reopen":true}</code></span><span lang="zh-CN">统一结项与恢复接口：子房归档（重试幂等、禁止关闭 <code>main</code>）、可选原子决议回写，或传 <code>{"reopen":true}</code> 恢复</span></td>
+            <td><span lang="en">Unified close/reopen lifecycle: archive sub-room (idempotent, forbids closing <code>main</code>), optional atomic closing summary, or <code>{"reopen":true}</code></span><span lang="zh-CN">统一结项与恢复接口：子房归档（重试幂等、禁止关闭 <code>main</code>）、可选原子摘要回写，或传 <code>{"reopen":true}</code> 恢复</span></td>
           </tr>
           <tr>
             <td><code>GET /api/search</code> · <code>POST /api/rooms/{r}/files</code></td>

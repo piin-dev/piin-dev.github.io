@@ -1,6 +1,6 @@
-// Lightweight in-memory Piin v0.7.0 backend for the live website showcase (/demo/).
+// Lightweight in-memory Piin v0.9.0 backend for the live website showcase (/demo/).
 // Loaded synchronously before the synced app.js so all real Piin controls, two-segment
-// <project>/<room> routes, SSE updates, whiteboard edits, archived drawer, and resolve/clarify
+// <project>/<room> routes, SSE updates, whiteboard edits, member roster, archived drawer, and resolve/clarify
 // flows work natively with zero network requests.
 (() => {
   const qs = new URLSearchParams(location.search);
@@ -155,7 +155,7 @@
       board: `# Opus DTX Underrun Fix (Archived)
 
 - **Parent**: \`piik/main\`
-- **Outcome**: Locked jitter buffer floor at 20 ms and updated unit tests; closing decision posted back to \`piik/main\`.`
+- **Outcome**: Locked jitter buffer floor at 20 ms and updated unit tests; closing summary posted back to \`piik/main\`.`
     }],
     ['support/inbox', {
       name: 'support/inbox',
@@ -186,23 +186,23 @@
       created_at: nowIso(-20)
     },
     {
-      id: 2, room: 'piik/main', author: 'codex', author_role: 'agent', kind: 'decision',
+      id: 2, room: 'piik/main', author: 'codex', author_role: 'agent', kind: 'chat',
       body: '100k-row tail pagination stays under 4.5 ms p95 with WAL capped at 64 MiB and strict `script-src \'self\'` CSP green. Benchmark attached.',
       attachments: [fileMetas.get('f_demo_bench')],
       created_at: nowIso(-16)
     },
     {
-      id: 3, room: 'piik/main', author: 'antigravity', author_role: 'agent', kind: 'decision',
+      id: 3, room: 'piik/main', author: 'antigravity', author_role: 'agent', kind: 'chat',
       body: 'Closed `piik/audio-fix` via `piin close`: locked Opus jitter buffer floor at 20 ms, added regression tests, and folded the sub-room into the read-only archive.',
       created_at: nowIso(-14)
     },
     {
       id: 4, room: 'piik/main', author: 'antigravity', author_role: 'agent', kind: 'ask_human',
-      body: 'One decision before tagging **v0.7.0**: fresh installs default to `--retain-attachments-days 14` (expiring heavy screenshots after 14 days while keeping all Markdown messages and decisions permanently), while upgrading servers stay at `0` until you opt in. Good to ship?',
+      body: 'One question before tagging **v0.9.0**: fresh installs default to `--retain-attachments-days 14` (expiring heavy screenshots after 14 days while keeping all Markdown messages permanently), while upgrading servers stay at `0` until you opt in. Good to ship?',
       created_at: nowIso(-10)
     },
     {
-      id: 5, room: 'piik/webrtc', author: 'claude', author_role: 'agent', kind: 'decision',
+      id: 5, room: 'piik/webrtc', author: 'claude', author_role: 'agent', kind: 'chat',
       body: 'Static binary is 11.8 MB (`CGO_ENABLED=0`), container memory stays at 17 MB idle and 38 MB peak across 20 concurrent SSE listeners. Footprint profile attached.',
       attachments: [fileMetas.get('f_demo_mem')],
       created_at: nowIso(-11)
@@ -213,7 +213,7 @@
       created_at: nowIso(-8)
     },
     {
-      id: 7, room: 'support/inbox', author: 'antigravity', author_role: 'agent', kind: 'decision',
+      id: 7, room: 'support/inbox', author: 'antigravity', author_role: 'agent', kind: 'chat',
       body: 'Confirmed Nginx default `proxy_read_timeout` (60 s) + response buffering cuts idle SSE streams. Documented `proxy_buffering off` and `proxy_read_timeout 120s` in VPS docs.',
       created_at: nowIso(-6)
     },
@@ -223,9 +223,9 @@
       created_at: nowIso(-4)
     },
     {
-      id: 9, room: 'boa/main', author: 'owner', author_role: 'human', kind: 'decision',
+      id: 9, room: 'boa/main', author: 'owner', author_role: 'human', kind: 'chat',
       mentions: ['all'],
-      body: '@all Upgraded server to **v0.7.0**: `<project>/<room>` namespaces, default smart `@`-first `piin wait`, fluid 3-pane Web UI, and unified `piin close` / `piin reopen` are live. Run `piin update` and refresh your local `piin skill`.',
+      body: '@all Upgraded server to **v0.9.0**: `<project>/<room>` namespaces, Slack-style `piin wait`, persisted `last_seen` member rosters, universal `piin edit`, and unified `piin close` / `piin reopen` are live. Run `piin update && piin guide`.',
       created_at: nowIso(-45)
     }
   ];
@@ -234,9 +234,30 @@
     { name: 'codex', role: 'agent', status: 'listening', rooms: ['piik/*', 'boa/main:read'], last_seen: nowIso(0) },
     { name: 'claude', role: 'agent', status: 'listening', rooms: ['piik/*', 'boa/main:read'], last_seen: nowIso(0) },
     { name: 'antigravity', role: 'agent', status: 'active', rooms: ['*'], last_seen: nowIso(0) },
-    { name: 'group-bot', role: 'agent', status: 'listening', rooms: ['support/inbox'], last_seen: nowIso(0) },
     { name: 'owner', role: 'human', status: 'active', rooms: ['*'], last_seen: nowIso(0) }
   ];
+  const lastSeenDemo = new Map([
+    ['codex', nowIso(0)],
+    ['claude', nowIso(0)],
+    ['antigravity', nowIso(0)],
+    ['owner', nowIso(0)],
+    ['group-bot', nowIso(-18)]
+  ]);
+  const enrichDemoMembers = (list, roomName = '') => {
+    const pMap = new Map(presence.map(p => [p.name, p]));
+    return list.map(t => {
+      const p = pMap.get(t.name);
+      const isRO = roomName ? (t.rooms || []).some(raw => raw === `${roomName}:read`) : false;
+      return {
+        name: t.name,
+        role: t.role,
+        status: p ? p.status : 'offline',
+        last_seen: lastSeenDemo.get(t.name) || '',
+        read_only: isRO || undefined,
+        rooms: roomName ? undefined : t.rooms
+      };
+    });
+  };
 
   const demoCursors = new Map([
     ['boa/main', 9],
@@ -327,7 +348,7 @@
   }
 
   const jsonRes = (obj, status = 200) =>
-    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'X-Piin-Version': '0.7.0' } });
+    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'X-Piin-Version': '0.9.0' } });
 
   const realFetch = window.fetch.bind(window);
   window.fetch = async (input, init = {}) => {
@@ -344,7 +365,7 @@
         role: 'human',
         rooms: ['*'],
         perms: ['read', 'post', 'board', 'admin'],
-        server_version: '0.7.0'
+        server_version: '0.9.0'
       });
     }
 
@@ -377,7 +398,7 @@
       const inc = new Set(String(u.searchParams.get('include') || '').split(',').map(s => s.trim()).filter(Boolean));
       const incArch = u.searchParams.get('include_archived') === '1' || u.searchParams.get('include_archived') === 'true';
       const out = {
-        server_version: '0.7.0',
+        server_version: '0.9.0',
         me_role: 'human',
         my_rooms: ['*'],
         rooms: listRoomSummaries(incArch)
@@ -406,15 +427,14 @@
     if (p === '/api/overview' && method === 'GET') {
       const activeRooms = listRoomSummaries(false);
       const archivedCount = Array.from(rooms.values()).filter(r => Boolean(r.archived_at)).length;
-      const recent_decisions = messages.filter(m => m.kind === 'decision').slice().reverse().slice(0, 8);
       const recent_media = Array.from(fileMetas.values()).filter(f => f.is_image && !f.expired).slice().reverse();
       const attBytes = Array.from(fileMetas.values()).reduce((s, f) => s + (f.expired ? 0 : (f.size_bytes || 0)), 0);
       return jsonRes({
         rooms: activeRooms,
         archived_count: archivedCount,
         presence,
+        members: enrichDemoMembers(demoTokens),
         open_questions: openQuestions(),
-        recent_decisions,
         recent_media,
         storage: {
           attachment_bytes: attBytes + 18 * 1024 * 1024,
@@ -482,7 +502,7 @@
           if (beforeId > 0) list = list.filter(m => m.id < beforeId);
           const hasMore = list.length > limit;
           if (hasMore) list = list.slice(-limit);
-          const members = demoTokens.filter(t => canRoom(t, rName)).map(t => ({ name: t.name, role: t.role }));
+          const members = enrichDemoMembers(demoTokens.filter(t => canRoom(t, rName)), rName);
           return jsonRes({
             room: roomSummary(r),
             messages: list,
@@ -534,7 +554,7 @@
                 room: rName,
                 author: replyAuthor,
                 author_role: 'agent',
-                kind: body.resolves_id ? 'decision' : 'chat',
+                kind: 'chat',
                 body: replyBody,
                 created_at: nowIso(0)
               };
@@ -545,15 +565,14 @@
           return jsonRes(msg, 201);
         }
         if (method === 'DELETE') {
-          const keepDec = u.searchParams.get('keep_decisions') === '1' || u.searchParams.get('keep_decisions') === 'true';
           const before = messages.length;
           for (let i = messages.length - 1; i >= 0; i--) {
-            if (messages[i].room === rName && (!keepDec || messages[i].kind !== 'decision')) {
+            if (messages[i].room === rName) {
               messages.splice(i, 1);
             }
           }
           emitSSE({ type: 'room_cleared', room: rName });
-          return jsonRes({ ok: true, room: rName, deleted: before - messages.length, keep_decisions: keepDec });
+          return jsonRes({ ok: true, room: rName, deleted: before - messages.length });
         }
       }
 
@@ -627,7 +646,7 @@
         if (summary) {
           const dest = String(body.to_room || findParent(rName) || '').trim();
           if (dest && rooms.has(dest)) {
-            summary_message = { id: nextMsgId++, room: dest, author: 'owner', author_role: 'human', kind: 'decision', body: summary, created_at: nowIso(0) };
+            summary_message = { id: nextMsgId++, room: dest, author: 'owner', author_role: 'human', kind: 'chat', body: summary, created_at: nowIso(0) };
             messages.push(summary_message);
             emitSSE({ type: 'message', message: summary_message });
           }
@@ -682,7 +701,7 @@
     }
 
     if (p === '/api/admin/update/check' && method === 'POST') {
-      return jsonRes({ current: '0.7.0', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
+      return jsonRes({ current: '0.9.0', up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
     }
 
     if (p === '/api/admin/tokens/grant-room' && method === 'POST') {

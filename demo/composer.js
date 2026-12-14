@@ -1,4 +1,4 @@
-// Composer with per-room draft isolation, room-pinned uploads, quiet decision toggle,
+// Composer with per-room draft isolation, room-pinned uploads,
 // ask reply/clarify bar, delivery_hint toast feedback, and @mention/@all autocomplete.
 
 import { $, state, caps, roomApi, isCoarsePointer, api, toast } from './state.js';
@@ -46,6 +46,24 @@ export function restoreRoomDraft(room) {
   syncComposerMode();
 }
 
+export function insertMention(handle) {
+  const ta = $('msgInput');
+  if (!ta || !handle || !caps().post || state.roomDetail?.archived_at) return;
+  const start = ta.selectionStart ?? ta.value.length;
+  const end = ta.selectionEnd ?? ta.value.length;
+  const before = ta.value.slice(0, start);
+  const needsSpace = before.length > 0 && !/[\s([{\u3000]$/.test(before);
+  const insert = `${needsSpace ? ' ' : ''}@${handle} `;
+  ta.value = before + insert + ta.value.slice(end);
+  const nextPos = start + insert.length;
+  closeMentionMenu();
+  autoGrowInput();
+  syncSendState();
+  saveRoomDraft(state.currentRoom);
+  ta.focus();
+  ta.setSelectionRange(nextPos, nextPos);
+}
+
 export function primeAskReply(id, author, resolveOnSend = true) {
   const orig = state.messages.find(m => m.id === id) || state.openQuestions.find(q => q.id === id);
   state.resolvesID = id;
@@ -82,7 +100,6 @@ export function syncComposerAccess() {
     ? '发消息 · @ 提及成员或 @all · 可粘贴或拖入文件'
     : '你在该房间仅有只读权限（可阅读消息与接收 @all）';
   if ($('attachBtn')) $('attachBtn').disabled = !canPost;
-  if ($('decisionToggleBtn')) $('decisionToggleBtn').disabled = !canPost;
   if ($('askToggleBtn')) $('askToggleBtn').disabled = !canPost;
   syncSendState();
 }
@@ -100,13 +117,8 @@ export function syncSendState() {
 
 export function syncComposerMode() {
   const kind = state.composerKind || 'chat';
-  $('composerBox').classList.toggle('mode-decision', kind === 'decision');
-  if ($('decisionToggleBtn')) $('decisionToggleBtn').setAttribute('aria-pressed', String(kind === 'decision'));
   if ($('askToggleBtn')) $('askToggleBtn').setAttribute('aria-pressed', String(kind === 'ask_human'));
-  if (kind === 'decision') {
-    $('sendLabel').className = '';
-    $('sendLabel').textContent = '记为决议';
-  } else if (kind === 'ask_human') {
+  if (kind === 'ask_human') {
     $('sendLabel').className = '';
     $('sendLabel').textContent = '提交提问';
   } else {
@@ -262,7 +274,7 @@ function buildMentionCandidates(query) {
   const q = query.toLowerCase();
   const map = new Map();
   for (const m of (state.roomMembers || [])) {
-    map.set(m.name, { name: m.name, role: m.role || 'agent', status: '' });
+    map.set(m.name, { name: m.name, role: m.role || 'agent', status: m.status && m.status !== 'offline' ? m.status : '' });
   }
   for (const p of (state.presence || [])) {
     if (map.has(p.name)) {
@@ -463,12 +475,6 @@ function wireComposer() {
     renderResolvingBar();
   });
 
-  $('decisionToggleBtn')?.addEventListener('click', () => {
-    state.composerKind = state.composerKind === 'decision' ? 'chat' : 'decision';
-    syncComposerMode();
-    saveRoomDraft(state.currentRoom);
-    $('msgInput').focus();
-  });
   $('askToggleBtn')?.addEventListener('click', () => {
     state.composerKind = state.composerKind === 'ask_human' ? 'chat' : 'ask_human';
     syncComposerMode();
