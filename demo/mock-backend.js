@@ -3,7 +3,7 @@
 // <project>/<room> routes, SSE updates, whiteboard edits, member roster, archived drawer, and resolve/clarify
 // flows work natively with zero network requests.
 (() => {
-  const version = '0.9.4';
+  const version = (window.__PIIN_RELEASE__ && window.__PIIN_RELEASE__.version) || 'demo';
   const qs = new URLSearchParams(location.search);
   const choice = qs.get('lang') || localStorage.getItem('piin_site_lang') || navigator.language;
   document.documentElement.lang = /^zh/.test(choice) ? 'zh-CN' : 'en';
@@ -246,17 +246,47 @@
     ['support/inbox', 8]
   ]);
   const demoTokens = [
-    { name: 'owner', role: 'human', rooms: ['*'], perms: ['read', 'post', 'board', 'admin'] },
-    { name: 'codex', role: 'agent', rooms: ['piik/*', 'boa/main:read'], perms: ['read', 'post', 'board'] },
-    { name: 'claude', role: 'agent', rooms: ['piik/*', 'boa/main:read'], perms: ['read', 'post', 'board'] },
-    { name: 'antigravity', role: 'agent', rooms: ['*'], perms: ['read', 'post', 'board'] },
-    { name: 'group-bot', role: 'agent', rooms: ['support/inbox'], perms: ['read', 'post'] }
+    { name: 'owner', role: 'human', rooms: ['*'], perms: ['read', 'post', 'board', 'admin'], has_primary_token: true, devices: [] },
+    {
+      name: 'codex', role: 'agent', rooms: ['piik/*', 'boa/main:read'], perms: ['read', 'post', 'board'],
+      has_primary_token: true,
+      devices: [{ id: 'dev_demo_desk01', label: sample('Demo Workstation (sample)', '示例台式机（演示数据）'), created_at: nowIso(-240) }]
+    },
+    { name: 'claude', role: 'agent', rooms: ['piik/*', 'boa/main:read'], perms: ['read', 'post', 'board'], has_primary_token: true, devices: [] },
+    { name: 'antigravity', role: 'agent', rooms: ['*'], perms: ['read', 'post', 'board'], has_primary_token: true, devices: [] },
+    { name: 'group-bot', role: 'agent', rooms: ['support/inbox'], perms: ['read', 'post'], has_primary_token: true, devices: [] },
+    {
+      name: 'ci-reader', role: 'agent', rooms: ['piik/main:read'], perms: ['read'],
+      has_primary_token: false,
+      devices: [{ id: 'dev_demo_ci0001', label: sample('Demo Build Box (sample)', '示例构建机（演示数据）'), created_at: nowIso(-17) }]
+    }
   ];
-  const fakeTok = () => 'piin_demo_' + Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2);
+  const fakeTok = () => 'piin_demo_sample_' + Math.random().toString(16).slice(2, 10) + Math.random().toString(16).slice(2, 10);
   const canRoom = (t, room) => (t.rooms || []).some(raw => {
     const pat = raw.endsWith(':read') ? raw.slice(0, -5) : raw;
     return pat === '*' || pat === room || (pat.endsWith('*') && room.startsWith(pat.slice(0, -1)));
   });
+  const canPostRoom = (t, room) => (t.perms || []).includes('post') && (t.rooms || []).some(raw => {
+    if (raw.endsWith(':read')) return false;
+    return raw === '*' || raw === room || (raw.endsWith('*') && room.startsWith(raw.slice(0, -1)));
+  });
+  const accessibleActiveRooms = (t) => {
+    if (!(t.perms || []).includes('read')) return [];
+    return Array.from(rooms.values())
+      .filter(r => !r.archived_at && canRoom(t, r.name))
+      .map(r => r.name)
+      .sort();
+  };
+  const adminTokenView = (t) => ({
+    name: t.name,
+    role: t.role,
+    rooms: [...(t.rooms || [])],
+    perms: [...(t.perms || [])],
+    has_primary_token: Boolean(t.has_primary_token),
+    devices: (t.devices || []).map(d => ({ id: d.id, label: d.label, created_at: d.created_at })),
+    accessible_rooms: accessibleActiveRooms(t)
+  });
+  let nextDemoDevSeq = 2;
 
   const sseClients = new Set();
   const enc = new TextEncoder();
@@ -265,6 +295,100 @@
     for (const ctrl of sseClients) {
       try { ctrl.enqueue(chunk); } catch (_) { sseClients.delete(ctrl); }
     }
+  }
+
+  // Fictional device-approval demo requests (sample data only; never creates real credentials).
+  const demoJoinRequests = [
+    {
+      id: 'jr_demo_01',
+      code: 'K7M-4P2',
+      status: 'pending',
+      requested_name: 'codex',
+      requested_project: 'piik',
+      requested_room: 'piik/main',
+      device_name: sample('Demo Laptop (sample)', '示例笔记本（演示数据）'),
+      created_at: nowIso(-2),
+      expires_at: nowIso(5)
+    },
+    {
+      id: 'jr_demo_02',
+      code: 'P9R-3N8',
+      status: 'pending',
+      requested_name: 'qa-observer',
+      requested_project: 'piik',
+      requested_room: 'piik/release-qa',
+      device_name: sample('Demo CI Runner (sample)', '示例测试机（演示数据）'),
+      created_at: nowIso(-1),
+      expires_at: nowIso(5)
+    },
+    {
+      id: 'jr_demo_03',
+      code: 'H4T-8W6',
+      status: 'verified',
+      requested_name: 'ci-reader',
+      requested_project: 'piik',
+      requested_room: 'piik/main',
+      device_name: sample('Demo Build Box (sample)', '示例构建机（演示数据）'),
+      created_at: nowIso(-18),
+      expires_at: nowIso(-13),
+      approved_mode: 'new',
+      approved_by: 'owner',
+      approved_at: nowIso(-17),
+      device_id: 'dev_demo_ci0001',
+      claimed_at: nowIso(-17),
+      verified_at: nowIso(-17),
+      principal: { name: 'ci-reader', role: 'agent', rooms: ['piik/main:read'], perms: ['read'] },
+      default_room: 'piik/main',
+      verified_room: 'piik/main',
+      can_post: false
+    }
+  ];
+
+  function suggestDemoName(base) {
+    const clean = String(base || 'agent').toLowerCase().trim();
+    if (!demoTokens.some(t => t.name === clean)) return clean;
+    for (let n = 2; n < 99; n++) {
+      const cand = `${clean}-${n}`;
+      if (!demoTokens.some(t => t.name === cand)) return cand;
+    }
+    return `${clean}-2`;
+  }
+
+  function joinRequestAdminView(r) {
+    const out = { ...r };
+    if (r.principal) out.principal = { ...r.principal, rooms: [...(r.principal.rooms || [])], perms: [...(r.principal.perms || [])] };
+    if (r.status === 'pending') {
+      if (r.requested_room) out.requested_room_exists = rooms.has(r.requested_room);
+      const existing = demoTokens.find(t => t.name === r.requested_name);
+      if (existing) {
+        const p = presence.find(x => x.name === existing.name);
+        out.name_conflict = true;
+        out.suggested_name = suggestDemoName(r.requested_name);
+        out.existing_member = {
+          name: existing.name,
+          role: existing.role,
+          rooms: [...existing.rooms],
+          perms: [...existing.perms],
+          status: p ? p.status : 'offline',
+          last_seen: lastSeenDemo.get(existing.name) || '',
+          has_primary_token: Boolean(existing.has_primary_token),
+          device_count: (existing.devices || []).length
+        };
+      }
+    }
+    return out;
+  }
+
+  function joinRequestsSnapshot() {
+    const rank = st => (st === 'pending' ? 0 : st === 'approved' ? 1 : 2);
+    const list = demoJoinRequests
+      .slice()
+      .sort((a, b) => rank(a.status) - rank(b.status) || b.created_at.localeCompare(a.created_at))
+      .map(joinRequestAdminView);
+    return {
+      requests: list,
+      pending_count: list.filter(x => x.status === 'pending').length
+    };
   }
 
   function findParent(name) {
@@ -355,6 +479,7 @@
         start(controller) {
           sseClients.add(controller);
           controller.enqueue(enc.encode(`data: ${JSON.stringify({ type: 'presence', presence })}\n\n`));
+          controller.enqueue(enc.encode(`data: ${JSON.stringify({ type: 'join_requests', join_requests: joinRequestsSnapshot() })}\n\n`));
           pingTimer = setInterval(() => {
             try { controller.enqueue(enc.encode(': ping\n\n')); } catch (_) { clearInterval(pingTimer); }
           }, 15000);
@@ -685,6 +810,138 @@
       return jsonRes({ current: version, up_to_date: true, update: null, can_self_update: false, mode: 'demo' });
     }
 
+    if (p === '/api/admin/join-requests' && method === 'GET') {
+      return jsonRes(joinRequestsSnapshot());
+    }
+    const jrAction = p.match(/^\/api\/admin\/join-requests\/([^/]+)\/(approve|deny)$/);
+    if (jrAction && method === 'POST') {
+      const id = decodeURIComponent(jrAction[1]);
+      const action = jrAction[2];
+      const rec = demoJoinRequests.find(x => x.id === id);
+      if (!rec) return jsonRes({ error: 'not found' }, 404);
+      if (rec.status !== 'pending') return jsonRes({ error: `join request is already ${rec.status}` }, 409);
+      const b = JSON.parse(init.body || '{}');
+
+      if (action === 'deny') {
+        rec.status = 'denied';
+        rec.denied_by = 'owner';
+        rec.denied_at = nowIso(0);
+        rec.deny_reason = String(b.reason || '').trim();
+        emitSSE({ type: 'join_requests', join_requests: joinRequestsSnapshot() });
+        return jsonRes({ ok: true, request: joinRequestAdminView(rec) });
+      }
+
+      if (b.replace_existing) {
+        return jsonRes({ error: 'replace_existing is removed; use mode "existing" or manage devices in Members', code: 'disallowed_field' }, 400);
+      }
+      const mode = String(b.mode || '').trim().toLowerCase();
+      if (mode !== 'existing' && mode !== 'new') {
+        return jsonRes({ error: 'mode must be "existing" or "new"', code: 'invalid_mode' }, 400);
+      }
+
+      const defaultRoom = String(b.default_room || '').trim().toLowerCase().replace(/^#/, '');
+      const devId = `dev_demo_${String(nextDemoDevSeq++).padStart(4, '0')}`;
+      let memberObj = null;
+      let chosenRoom = defaultRoom;
+
+      if (mode === 'existing') {
+        if (b.role || (Array.isArray(b.rooms) && b.rooms.length) || (Array.isArray(b.perms) && b.perms.length) || b.create_room) {
+          return jsonRes({ error: 'mode "existing" inherits member access; do not pass role, rooms, perms, or create_room', code: 'disallowed_field' }, 400);
+        }
+        const name = String(b.name || '').trim().toLowerCase();
+        if (!name) return jsonRes({ error: 'name is required for mode "existing"', code: 'invalid_input' }, 400);
+        memberObj = demoTokens.find(t => t.name === name);
+        if (!memberObj) return jsonRes({ error: `member "${name}" not found`, code: 'member_not_found' }, 404);
+        if ((memberObj.perms || []).includes('admin') && !b.confirm_admin) {
+          return jsonRes({ error: `approving a device for admin member "${name}" requires confirm_admin: true`, code: 'admin_confirmation_required' }, 409);
+        }
+        const accessible = accessibleActiveRooms(memberObj);
+        if (chosenRoom) {
+          if (!rooms.has(chosenRoom)) return jsonRes({ error: `room "${chosenRoom}" does not exist`, code: 'room_not_found', room: chosenRoom }, 400);
+          if (!accessible.includes(chosenRoom)) return jsonRes({ error: `member "${name}" cannot access active room "${chosenRoom}"`, code: 'room_not_accessible', room: chosenRoom }, 400);
+        } else {
+          if (!accessible.length) return jsonRes({ error: `member "${name}" has no readable active rooms`, code: 'room_not_accessible' }, 400);
+          chosenRoom = (rec.requested_room && accessible.includes(rec.requested_room)) ? rec.requested_room : (accessible.find(r => r.endsWith('/main')) || accessible[0]);
+        }
+        memberObj.devices = memberObj.devices || [];
+        if (memberObj.devices.length >= 16) {
+          return jsonRes({ error: `member "${name}" already has the maximum of 16 devices`, code: 'device_limit_reached' }, 409);
+        }
+        memberObj.devices.push({ id: devId, label: rec.device_name || sample('Demo Device (sample)', '示例设备（演示数据）'), created_at: nowIso(0) });
+      } else {
+        const name = String(b.name || rec.requested_name || '').trim().toLowerCase();
+        if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(name)) return jsonRes({ error: 'invalid principal name', code: 'invalid_input' }, 400);
+        const role = String(b.role || 'agent').trim().toLowerCase() || 'agent';
+        const grantRooms = Array.isArray(b.rooms) ? b.rooms.map(x => String(x || '').trim().toLowerCase()).filter(Boolean) : [];
+        const perms = Array.isArray(b.perms) && b.perms.length ? b.perms : ['read', 'post', 'board'];
+        if (!grantRooms.length) return jsonRes({ error: 'rooms cannot be empty', code: 'invalid_input' }, 400);
+        if (perms.includes('admin') && !b.confirm_admin) {
+          return jsonRes({ error: `creating admin member "${name}" requires confirm_admin: true`, code: 'admin_confirmation_required' }, 409);
+        }
+        if (demoTokens.some(t => t.name === name)) {
+          return jsonRes({ error: `principal "${name}" already exists`, code: 'name_conflict', suggested_name: suggestDemoName(name) }, 409);
+        }
+        const createRoom = Boolean(b.create_room);
+        if (chosenRoom && !rooms.has(chosenRoom)) {
+          if (!createRoom) {
+            return jsonRes({ error: `room "${chosenRoom}" does not exist; choose an existing room or pass create_room: true`, code: 'room_not_found', room: chosenRoom }, 400);
+          }
+          const proj = chosenRoom.split('/')[0] || 'demo';
+          const newRoom = {
+            name: chosenRoom,
+            project: proj.slice(0, 1).toUpperCase() + proj.slice(1),
+            topic: sample('Created during demo approval', '演示审批时新建'),
+            autonomy: 'ask-on-major',
+            lead_agent: '',
+            board_rev: 0,
+            board: '',
+            created_at: nowIso(0)
+          };
+          rooms.set(chosenRoom, newRoom);
+          demoCursors.set(chosenRoom, 0);
+          emitSSE({ type: 'room', room: chosenRoom, room_info: newRoom });
+        }
+        memberObj = {
+          name, role, rooms: grantRooms, perms,
+          has_primary_token: false,
+          devices: [{ id: devId, label: rec.device_name || sample('Demo Device (sample)', '示例设备（演示数据）'), created_at: nowIso(0) }]
+        };
+        demoTokens.push(memberObj);
+        if (!chosenRoom) chosenRoom = accessibleActiveRooms(memberObj)[0] || rec.requested_room || 'piik/main';
+      }
+
+      rec.status = 'approved';
+      rec.approved_mode = mode;
+      rec.approved_by = 'owner';
+      rec.approved_at = nowIso(0);
+      rec.device_id = devId;
+      rec.claim_expires_at = nowIso(2);
+      rec.principal = { name: memberObj.name, role: memberObj.role, rooms: [...memberObj.rooms], perms: [...memberObj.perms] };
+      rec.default_room = chosenRoom;
+
+      const targetRoomObj = rooms.get(rec.default_room);
+      const canPost = canPostRoom(memberObj, rec.default_room) && !(targetRoomObj && targetRoomObj.archived_at);
+
+      emitSSE({ type: 'join_requests', join_requests: joinRequestsSnapshot() });
+      setTimeout(() => {
+        if (rec.status !== 'approved') return;
+        rec.status = 'claimed';
+        rec.claimed_at = nowIso(0);
+        emitSSE({ type: 'join_requests', join_requests: joinRequestsSnapshot() });
+      }, 450);
+      setTimeout(() => {
+        if (rec.status !== 'claimed') return;
+        rec.status = 'verified';
+        rec.verified_at = nowIso(0);
+        rec.verified_room = rec.default_room;
+        rec.can_post = canPost;
+        lastSeenDemo.set(memberObj.name, nowIso(0));
+        emitSSE({ type: 'join_requests', join_requests: joinRequestsSnapshot() });
+      }, 1050);
+
+      return jsonRes({ ok: true, request: joinRequestAdminView(rec) });
+    }
+
     if (p === '/api/admin/tokens/grant-room' && method === 'POST') {
       const b = JSON.parse(init.body || '{}');
       const room = String(b.room || '').trim().toLowerCase();
@@ -699,7 +956,7 @@
         else if (mode === 'write') t.rooms.push(room);
         updated++;
       }
-      return jsonRes({ ok: true, updated, tokens: demoTokens });
+      return jsonRes({ ok: true, updated, tokens: demoTokens.map(adminTokenView) });
     }
 
     const msgResolve = p.match(/^\/api\/messages\/(\d+)\/resolve$/);
@@ -720,23 +977,39 @@
     }
 
     if (p === '/api/admin/tokens' && method === 'GET') {
-      return jsonRes({ tokens: demoTokens });
+      return jsonRes({ tokens: demoTokens.map(adminTokenView) });
     }
     if (p === '/api/admin/tokens' && method === 'POST') {
       const b = JSON.parse(init.body || '{}');
       const name = String(b.name || '').trim().toLowerCase();
       if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(name)) return jsonRes({ error: 'invalid principal name' }, 400);
       if (demoTokens.some(t => t.name === name)) return jsonRes({ error: `principal "${name}" already exists` }, 409);
-      const principal = { name, role: b.role || 'agent', rooms: b.rooms || ['*'], perms: b.perms || ['read', 'post', 'board'] };
+      const principal = { name, role: b.role || 'agent', rooms: b.rooms || ['*'], perms: b.perms || ['read', 'post', 'board'], has_primary_token: true, devices: [] };
       demoTokens.push(principal);
-      return jsonRes({ principal, token: fakeTok() }, 201);
+      return jsonRes({ principal: adminTokenView(principal), token: fakeTok() }, 201);
     }
     const adminRot = p.match(/^\/api\/admin\/tokens\/([^/]+)\/rotate$/);
     if (adminRot && method === 'POST') {
       const name = decodeURIComponent(adminRot[1]);
       const principal = demoTokens.find(t => t.name === name);
-      if (!principal) return jsonRes({ error: 'principal not found' }, 404);
-      return jsonRes({ principal, token: fakeTok() });
+      if (!principal) return jsonRes({ error: 'principal not found', code: 'member_not_found' }, 404);
+      principal.has_primary_token = true;
+      return jsonRes({ principal: adminTokenView(principal), token: fakeTok() });
+    }
+    const adminDevDel = p.match(/^\/api\/admin\/tokens\/([^/]+)\/devices\/([^/]+)$/);
+    if (adminDevDel && method === 'DELETE') {
+      const name = decodeURIComponent(adminDevDel[1]);
+      const devId = decodeURIComponent(adminDevDel[2]);
+      const principal = demoTokens.find(t => t.name === name);
+      if (!principal) return jsonRes({ error: `member "${name}" not found`, code: 'member_not_found' }, 404);
+      const devs = principal.devices || [];
+      const devIdx = devs.findIndex(d => d.id === devId);
+      if (devIdx === -1) return jsonRes({ error: `device "${devId}" not found`, code: 'device_not_found' }, 404);
+      if (!principal.has_primary_token && devs.length <= 1) {
+        return jsonRes({ error: `cannot remove the last remaining credential for "${name}"`, code: 'last_credential' }, 409);
+      }
+      devs.splice(devIdx, 1);
+      return jsonRes({ ok: true, revoked_device_id: devId, principal: adminTokenView(principal) });
     }
     const adminOne = p.match(/^\/api\/admin\/tokens\/([^/]+)$/);
     if (adminOne) {
@@ -748,7 +1021,7 @@
         if (b.role) demoTokens[idx].role = b.role;
         if (b.rooms) demoTokens[idx].rooms = b.rooms;
         if (b.perms) demoTokens[idx].perms = b.perms;
-        return jsonRes({ principal: demoTokens[idx] });
+        return jsonRes({ principal: adminTokenView(demoTokens[idx]) });
       }
       if (method === 'DELETE') {
         if (name === 'owner') return jsonRes({ error: 'cannot revoke your own active session token' }, 400);

@@ -3,7 +3,15 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 */6 * * *'
+  repository_dispatch:
+    types: [piin-release]
   workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Piin release tag or branch to sync (defaults to latest GitHub Release)'
+        required: false
 
 permissions:
   contents: read
@@ -15,22 +23,93 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.resolve.outputs.ref }}
+      should_deploy: ${{ steps.resolve.outputs.should_deploy }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check target Piin release
+        id: resolve
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_REF: ${{ github.event.inputs.ref }}
+          DISPATCH_TAG: ${{ github.event.client_payload.tag }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            async function main() {
+              let ref = (process.env.INPUT_REF || process.env.DISPATCH_TAG || "").trim();
+              if (!ref) {
+                const headers = { "Accept": "application/vnd.github+json", "User-Agent": "piin-pages-check" };
+                if (process.env.GITHUB_TOKEN) headers["Authorization"] = "Bearer " + process.env.GITHUB_TOKEN;
+                const res = await fetch("https://api.github.com/repos/piin-dev/piin/releases/latest", { headers });
+                if (!res.ok) throw new Error("Failed to query latest Piin release: HTTP " + res.status);
+                const data = await res.json();
+                ref = String(data.tag_name || "").trim();
+              }
+              if (!ref) throw new Error("Empty release ref");
+              let shouldDeploy = true;
+              if (process.env.EVENT_NAME === "schedule") {
+                try {
+                  const live = await fetch("https://piin.dev/demo/meta.json", { headers: { "Cache-Control": "no-cache" } });
+                  if (live.ok) {
+                    const meta = await live.json();
+                    if (meta && meta.tag === ref) {
+                      shouldDeploy = false;
+                      console.log("Live site already matches latest Piin release " + ref + "; skipping deploy.");
+                    }
+                  }
+                } catch (err) {
+                  console.log("Could not inspect live meta.json (" + err.message + "); proceeding with deploy.");
+                }
+              }
+              fs.appendFileSync(process.env.GITHUB_OUTPUT, `ref=${ref}\nshould_deploy=${shouldDeploy}\n`);
+            }
+            main().catch(err => { console.error(err); process.exit(1); });
+          '
+
   deploy:
+    needs: check
+    if: needs.check.outputs.should_deploy == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Sync latest real Piin Web UI into demo/
-        run: node scripts/sync-ui.mjs --remote || echo "Using committed demo/ fallback"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sync real Piin Web UI and design handbook from release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-ui.mjs --remote --ref "${{ needs.check.outputs.ref }}"
+
+      - name: Verify synced demo scripts
+        run: |
+          node --check scripts/sync-ui.mjs
+          for f in home.js docs/docs.js demo/*.js; do
+            node --check "$f"
+          done
+
       - name: Stage static site
         run: |
           mkdir -p _site
           cp -r demo docs index.html home.css home.js piin.svg docs.html llms.txt robots.txt sitemap.xml .nojekyll CNAME _site/
+
       - uses: actions/configure-pages@v5
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
       - id: deployment
         uses: actions/deploy-pages@v4

@@ -53,13 +53,16 @@ piin token create --name group-bot --rooms support/inbox --perms read,post --dat
 # Create a colleague token (glob match for coop/* rooms)
 piin token create --name alice --rooms "coop/*,boa/main:read" --perms read,post,board --data ./data
 
-# Rotate an existing token (atomically invalidates the previous token)
+# Rotate or generate the single-view manual token (keeps approved devices online)
 piin token rotate --name group-bot --data ./data
 
-# Inspect principals, room globs, and permissions (never prints hashes or secrets)
+# Inspect principals, room globs, permissions, and approved device IDs (never prints hashes or secrets)
 piin token list --data ./data
 
-# Revoke immediately (refuses to revoke the last remaining admin)
+# Revoke one approved device without affecting other devices or the manual token
+piin token revoke-device --name codex --device dev_0123456789abcdef --data ./data
+
+# Revoke the entire member (manual token + all approved devices; refuses to revoke the last admin)
 piin token revoke --name alice --data ./data</code></pre>
     </div>
 
@@ -119,6 +122,10 @@ cp -a ./data/files ./backup-files-$(date +%F)</code></pre>
       <p>
         <span lang="en">If you previously revoked or rotated a leaked token, restoring an older backup of <code>tokens.json</code> will re-enable that revoked credential. Keep your current <code>tokens.json</code> when restoring <code>piin.db</code>, or immediately rotate affected tokens afterwards.</span>
         <span lang="zh-CN">如果你曾吊销或轮换过泄露的令牌，直接覆盖恢复早期的 <code>tokens.json</code> 会让已吊销的旧令牌复活。恢复数据库时请保留最新的 <code>tokens.json</code>，或在恢复后立刻重新轮换。</span>
+      </p>
+      <p>
+        <span lang="en"><strong>Downgrading after adding device credentials:</strong> Existing <code>tokens.json</code> files upgrade automatically. Before rolling back to an older Piin release that does not read per-device credentials, keep the newest <code>tokens.json</code>, generate a manual token (<code>piin token rotate</code>) for any device-only member, and revoke registered devices in the newer version instead of overwriting with an old backup.</span>
+        <span lang="zh-CN"><strong>写入设备凭据后的版本回退约定：</strong>旧版 <code>tokens.json</code> 可直接升级；写入设备凭据后应继续保留最新文件。如需回退到不支持多设备凭据的旧版程序，先在新版本中为无手动令牌的成员生成手动令牌（<code>piin token rotate</code>）并撤销已登记设备，切勿直接用旧备份覆盖。</span>
       </p>
     </div>
 
