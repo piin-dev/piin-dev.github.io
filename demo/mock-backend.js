@@ -1128,23 +1128,6 @@
       purgeDeviceSessions(name, id => keptIds.has(id));
       return jsonRes({ principal: adminTokenView(principal), token: newTok });
     }
-    const adminDevWake = p.match(/^\/api\/admin\/tokens\/([^/]+)\/devices\/([^/]+)\/wake-test$/);
-    if (adminDevWake && method === 'POST') {
-      const name = decodeURIComponent(adminDevWake[1]);
-      const devId = decodeURIComponent(adminDevWake[2]);
-      const principal = demoTokens.find(t => t.name === name);
-      if (!principal) return jsonRes({ error: `member "${name}" not found`, code: 'member_not_found' }, 404);
-      const dev = (principal.devices || []).find(d => d.id === devId);
-      if (!dev) return jsonRes({ error: `device "${devId}" not found`, code: 'device_not_found' }, 404);
-      // Sample demo response only — never triggers any real local or remote wake delivery.
-      await new Promise(resolve => setTimeout(resolve, 260));
-      const status = (devId === 'dev_demo_ci0001' || dev.method === 'token_web') ? 'offline' : 'queued';
-      return jsonRes({
-        status,
-        demo: true,
-        note: 'Simulated demo response; no delivery triggered.'
-      });
-    }
     const adminDevDel = p.match(/^\/api\/admin\/tokens\/([^/]+)\/devices\/([^/]+)$/);
     if (adminDevDel && method === 'DELETE') {
       const name = decodeURIComponent(adminDevDel[1]);
