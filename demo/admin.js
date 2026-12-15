@@ -85,14 +85,14 @@ async function handleDeviceAction(e, details) {
   if (wake) {
     const result = wake.closest('.device-entry').querySelector('.wake-result');
     const labels = english ? {
-      offline: 'No wake listener on this device. Start piin wake in the bound project.',
+      offline: 'No listener on this device. Run piin wake run in the bound project.',
       busy: 'Listener busy. Try again shortly.',
       queued: 'Codex queued the reminder. Check the session for a response.',
       resume_unconfirmed: 'Reminder queued. Could not confirm session resume.',
       failed: 'Delivery failed. Check the Codex session on this device.',
       unconfirmed: 'No receipt yet. Check the device before retrying.'
     } : {
-      offline: '未检测到唤醒监听。请在该设备的项目目录启动 piin wake。',
+      offline: '未检测到唤醒监听。请在该设备的项目目录执行 piin wake run。',
       busy: '监听器正忙，请稍后重试。',
       queued: '提醒已进入 Codex 队列，可在对应会话查看响应。',
       resume_unconfirmed: '提醒已排队，尚未确认会话恢复。',
@@ -103,8 +103,14 @@ async function handleDeviceAction(e, details) {
     result.textContent = english ? 'Waiting for the device…' : '等待设备回执…';
     try {
       const path = `/api/admin/tokens/${encodeURIComponent(name)}/devices/${encodeURIComponent(wake.dataset.deviceWake)}/wake-test`;
-      const {status} = await api(path, {method:'POST', signal:AbortSignal.timeout(20000)});
-      result.textContent = labels[status] || labels.unconfirmed;
+      const {status, demo} = await api(path, {method:'POST', signal:AbortSignal.timeout(20000)});
+      if (demo) {
+        result.textContent = status === 'queued'
+          ? (english ? 'Demo only. Simulated queue receipt.' : '演示中模拟了队列接收，未实际投递。')
+          : (english ? 'Demo only. Simulated offline device.' : '此示例设备处于离线状态。');
+      } else {
+        result.textContent = labels[status] || labels.unconfirmed;
+      }
     } catch {
       result.textContent = labels.unconfirmed;
     } finally { wake.disabled = false; }
