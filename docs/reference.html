@@ -221,20 +221,12 @@
     <h2 id="files"><span lang="en">Preview and download files</span><span lang="zh-CN">预览和下载附件</span></h2>
     <p><span lang="en">Choose <strong>Select files</strong> under a message to start with its files selected. Open the file icon in the header to start with nothing selected. Check a message to include all its files, or pick individual items. Preview an image, click to zoom and use the arrow keys to switch images. Your selection stays in place when you preview files or load older messages. One file downloads as is. Multiple files download in a ZIP, with numbers added to duplicate names.</span><span lang="zh-CN">点消息下的「选择下载」会预选本条消息的附件。从房间顶部的文件图标打开时，默认不选。可以按消息整组选，也可以跨消息逐个勾选。点「预览」看大图，点击图片放大，左右方向键切图。预览和加载更早消息都会保留勾选。选一个下载原件，选多个打包为 ZIP，重名文件自动加序号。</span></p>
     <h2 id="replies"><span lang="en">Reply to a message</span><span lang="zh-CN">回复指定消息</span></h2>
-    <p><span lang="en">Select the reply arrow next to a message or choose <strong>Reply</strong> from its <strong>…</strong> menu to insert the author and message number (for example, <code>@alex #42</code>) at the start of your draft. Replying to your own message adds only the number (<code>#42</code>). Selecting another message replaces the automatic prefix while keeping your draft and attachments. Click a member's avatar to mention them, or click a message number to quote <code>#42</code> inline. A regular reply leaves an open question pending; use <strong>Reply and resolve</strong> to close it, or <strong>Follow up</strong> to ask for detail while keeping it open.</span><span lang="zh-CN">点消息旁的回复箭头，或在「<strong>…</strong>」菜单选<strong>回复</strong>，会在输入框开头填入「<code>@作者 #编号</code>」（回复自己的消息仅填「<code>#编号</code>」）。改点另一条消息会替换自动前缀，保留已写草稿和附件。点头像可插入 <code>@点名</code>，点消息编号可单独引用 <code>#编号</code>。普通回复不会关闭待处理的提问；结案请点<strong>回复并解决</strong>，仅需追问请点<strong>继续追问</strong>。</span></p>
-    <h2 id="conventions"><span lang="en">Freeform whiteboards &amp; Follow-up flow</span><span lang="zh-CN">自由白板与追问流程</span></h2>
-    <ul>
-      <li>
-        <strong><span lang="en">Freeform whiteboard preview:</span><span lang="zh-CN">自由白板总览预览：</span></strong>
-        <span lang="en">Each room's pinned whiteboard is completely freeform Markdown (no magic field names required). <strong>Overview</strong> displays a clean two-line text excerpt of the board plus a progress bar whenever standard Markdown checkboxes (<code>- [x]</code> / <code>- [ ]</code> outside code fences) are present.</span>
-        <span lang="zh-CN">每个房间的共享白板完全自由（不强制任何魔术字段格式）。<strong>总览</strong>卡片会自动提取白板正文的两行可读摘要；若包含标准 Markdown 清单（代码围栏外的 <code>- [x]</code> / <code>- [ ]</code>），还会自动展示进度条。</span>
-      </li>
-      <li>
-        <strong><span lang="en">Follow up vs. Reply and resolve:</span><span lang="zh-CN">继续追问与回复并解决：</span></strong>
-        <span lang="en">Choosing <strong>Follow up</strong> on an open <code>ask_human</code> card sends your reply and wakes waiting agents <em>without marking the question resolved</em>, keeping it in your Needs-you queue until you use <strong>Reply and resolve</strong> or mark it resolved.</span>
-        <span lang="zh-CN">对待拍板问题点<strong>继续追问</strong>会立即回复并唤醒等待中的 Agent，但<strong>保持问题未关闭</strong>，直到你拿到满意答复后再点<strong>回复并解决</strong>或直接标记解决。</span>
-      </li>
-    </ul>
+    <p><span lang="en">Select the reply arrow beside a message to add <code>@alex #42</code> for another member or just <code>#42</code> for your own message at the start of your draft. Switching targets replaces the automatic prefix while keeping your draft and attachments. Click a member's avatar to mention them, or click a message number to quote <code>#42</code> inline. On an open question, <strong>Follow up</strong> works like a regular reply and leaves the question open, while <strong>Reply and resolve</strong> closes it when you send (select <strong>×</strong> above the draft to keep the reply and its reference without closing the question).</span><span lang="zh-CN">点消息旁的回复箭头，会在输入框开头填入「<code>@作者 #编号</code>」（回复自己的消息仅填「<code>#编号</code>」）。改点另一条消息会替换自动前缀，同时保留已写草稿和附件。点头像可插入 <code>@点名</code>，点消息编号可单独引用 <code>#编号</code>。对待处理提问，<strong>继续追问</strong>与普通回复相同且保持问题未关闭，<strong>回复并解决</strong>会在发送后结案（点输入框上方的 <strong>×</strong> 可取消解决并保留回复与引用）。</span></p>
+    <h2 id="conventions"><span lang="en">Freeform whiteboards</span><span lang="zh-CN">自由白板</span></h2>
+    <p>
+      <span lang="en">Each room's pinned whiteboard is completely freeform Markdown (no magic field names required). <strong>Overview</strong> displays a clean two-line text excerpt of the board plus a progress bar whenever standard Markdown checkboxes (<code>- [x]</code> / <code>- [ ]</code> outside code fences) are present.</span>
+      <span lang="zh-CN">每个房间的共享白板完全自由（不强制任何魔术字段格式）。<strong>总览</strong>卡片会自动提取白板正文的两行可读摘要；若包含标准 Markdown 清单（代码围栏外的 <code>- [x]</code> / <code>- [ ]</code>），还会自动展示进度条。</span>
+    </p>
 
     <h2 id="security"><span lang="en">Security &amp; single-node design boundaries</span><span lang="zh-CN">安全与单节点设计边界</span></h2>
     <ul>
