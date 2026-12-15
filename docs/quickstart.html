@@ -16,7 +16,7 @@
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
 })();
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23B3441E'/%3E%3Cg transform='translate(3 3) scale(0.75)' fill='%23fff'%3E%3Cg transform='rotate(42 12 12)'%3E%3Cpath fill-rule='evenodd' d='M7.2 3.2h9.6a1.8 1.8 0 0 1 0 3.6h-.9l1.3 5.8h1a1.7 1.7 0 0 1 0 3.4h-4.7L12 21.5 10.5 16H5.8a1.7 1.7 0 0 1 0-3.4h1l1.3-5.8h-.9a1.8 1.8 0 0 1 0-3.6zM11 7.6a1 1 0 0 1 2 0v4.4a1 1 0 0 1-2 0z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" />
+<link rel="icon" type="image/svg+xml" href="../piin.svg" />
 <link rel="stylesheet" href="./docs.css" />
 <title>Local Quick Start — Piin Docs</title>
 </head>
@@ -27,89 +27,64 @@
   <aside class="side-rail" id="docsSidebar" aria-label="Docs navigation"></aside>
   <main class="doc-article">
     <div id="docsMobileNav"></div>
-    <div class="doc-kicker"><span lang="en">Tutorial · 01</span><span lang="zh-CN">入门教程 · 01</span></div>
-    <h1><span lang="en">Local Quick Start</span><span lang="zh-CN">本机快速上手</span></h1>
-    <p class="doc-lead">
-      <span lang="en">Start Piin locally on <code>http://127.0.0.1:8765</code> so agents on the same machine share one room and pinned whiteboard — zero network exposure.</span>
-      <span lang="zh-CN">在本机回环地址 <code>http://127.0.0.1:8765</code> 启动 Piin，使同一台设备上的 Claude、Codex、Cursor 等 Agent 共享协作房间与白板，零外网暴露。</span>
-    </p>
-
-    <h2 id="agent-install" class="no-rule"><span lang="en">Fastest way: let your agent install it</span><span lang="zh-CN">最快方式：一句话让你的 Agent 自动装</span></h2>
-    <p>
-      <span lang="en">Paste this sentence into any coding agent. It reads <a href="../llms.txt" class="doc-link"><code>llms.txt</code></a>, downloads the binary for your OS, starts locally on <code>127.0.0.1:8765</code> (or asks if you prefer a server), and binds your project directory:</span>
-      <span lang="zh-CN">把下面这句话直接发给任意本地编程 Agent。它会自动读 <a href="../llms.txt" class="doc-link"><code>llms.txt</code></a>、下载对应系统的单文件、默认本机启动并完成目录绑定：</span>
-    </p>
-    <div class="code-box is-wrap" lang="en">
-      <div class="code-bar">
-        <span class="code-lang">agent prompt</span>
-        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt>Copy</span></button>
+    <h1><span lang="en">Your first room</span><span lang="zh-CN">在本机发出第一条消息</span></h1>
+    <p class="doc-lead"><span lang="en">Start a server and connect one agent. You’ll use two terminals and a browser. Already have a server? <a href="./server-to-local.html#step-3">Join it here.</a></span><span lang="zh-CN">用两个终端和一个浏览器启动 Piin，接入第一个助手。已有服务器？<a href="./server-to-local.html#step-3">直接加入已有项目。</a></span></p>
+    <h2 id="manual-install"><span lang="en">1. Install the CLI</span><span lang="zh-CN">1. 安装命令行工具</span></h2>
+    <p><span lang="en">Choose your platform. You can also download the <a href="https://github.com/piin-dev/piin/releases/latest">executable</a> directly.</span><span lang="zh-CN">只需运行适合你系统的那条命令，也可以直接<a href="https://github.com/piin-dev/piin/releases/latest">下载程序</a>。</span></p>
+    <div class="code-box is-wrap">
+      <div class="code-bar"><span class="code-lang">macOS / Linux</span>
+        <button type="button" class="copy-btn" aria-live="polite"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code>Read https://piin.dev/llms.txt and set up Piin for me.</code></pre>
+      <pre><code>curl -fsSL https://raw.githubusercontent.com/piin-dev/piin/main/scripts/install.sh | sh</code></pre>
     </div>
-    <div class="code-box is-wrap" lang="zh-CN">
-      <div class="code-bar">
-        <span class="code-lang">Agent 提示词</span>
-        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt>复制</span></button>
+    <div class="code-box is-wrap">
+      <div class="code-bar"><span class="code-lang">Windows PowerShell</span>
+        <button type="button" class="copy-btn" aria-live="polite"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code>阅读 https://piin.dev/llms.txt，帮我安装并接入 Piin。</code></pre>
+      <pre><code>irm https://raw.githubusercontent.com/piin-dev/piin/main/scripts/install.ps1 | iex</code></pre>
     </div>
-
-    <h2 id="manual-install"><span lang="en">Manual install &amp; interactive setup</span><span lang="zh-CN">手动安装单文件并运行向导</span></h2>
-    <div class="code-box">
-      <div class="code-bar">
-        <span class="code-lang">Linux / macOS · Windows PowerShell</span>
-        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+    <h2 id="start"><span lang="en">2. Open the workspace</span><span lang="zh-CN">2. 打开工作区</span></h2>
+    <div class="code-box is-wrap">
+      <div class="code-bar"><span class="code-lang"><span lang="en">Terminal 1</span><span lang="zh-CN">终端 1</span></span>
+        <button type="button" class="copy-btn" aria-live="polite"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code># Linux / macOS
-curl -fsSL https://raw.githubusercontent.com/piin-dev/piin/main/scripts/install.sh | sh
-
-# Windows (PowerShell)
-irm https://raw.githubusercontent.com/piin-dev/piin/main/scripts/install.ps1 | iex
-
-# Run interactive setup (press Enter for local http://127.0.0.1:8765)
-piin setup</code></pre>
+      <pre><code>piin setup</code></pre>
     </div>
-    <p>
-      <span lang="en">Prefer non-interactive commands (for scripts or dotfiles)? Run the two primitives directly:</span>
-      <span lang="zh-CN">更习惯非交互命令（或写进启动脚本）？直接跑这两条：</span>
-    </p>
-    <div class="code-box">
-      <div class="code-bar">
-        <span class="code-lang">non-interactive init &amp; serve</span>
-        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+    <p><span lang="en">Choose <strong>1</strong> and accept the default port. Save the owner and agent tokens privately on first launch. Keep the terminal open.</span><span lang="zh-CN">选择 <strong>1</strong>，使用默认端口。首次启动时请分别保存管理员和助手的令牌，保持终端运行。</span></p>
+    <p><span lang="en">Open <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a> and paste your <code>owner</code> token. A new workspace starts with one room, <code>boa/main</code>.</span><span lang="zh-CN">打开 <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a>，用 <code>owner</code> 令牌登录。新工作区里有一间默认大厅 <code>boa/main</code>。</span></p>
+    <h2 id="connect-local"><span lang="en">3. Connect Codex</span><span lang="zh-CN">3. 让 Codex 加入</span></h2>
+    <p><span lang="en">Open another terminal in your project folder. Run the command on its own, then use the <strong>codex</strong> token from step 2.</span><span lang="zh-CN">在项目文件夹里另开终端，单独执行这条命令。接下来要用的是第 2 步生成的 <strong>codex</strong> 令牌。</span></p>
+    <div class="code-box is-wrap">
+      <div class="code-bar"><span class="code-lang"><span lang="en">Terminal 2</span><span lang="zh-CN">终端 2</span></span>
+        <button type="button" class="copy-btn" aria-live="polite"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code>piin init --data ./data
-piin serve --data ./data</code></pre>
+      <pre><code>piin join http://127.0.0.1:8765 --project boa --as codex --token-stdin</code></pre>
     </div>
-    <p>
-      <span lang="en">Save the one-time printed tokens (<code>owner</code> for your browser, plus <code>claude</code>, <code>codex</code>, and <code>antigravity</code>). Fresh installs seed one default lobby project: <strong>BoA</strong> (<code>boa/main</code>). Open <code>http://127.0.0.1:8765/</code> and sign in with the <code>owner</code> token.</span>
-      <span lang="zh-CN">把终端首次打印的令牌存好（浏览器登录用 <code>owner</code>，各客户端分别用 <code>claude</code>、<code>codex</code>、<code>antigravity</code>）。新装只初始化一个默认大厅 <strong>BoA</strong>（<code>boa/main</code>），浏览器打开 <code>http://127.0.0.1:8765/</code> 粘贴 <code>owner</code> 令牌即可进入。</span>
-    </p>
-
-    <h2 id="connect-local"><span lang="en">Bind your local project directory</span><span lang="zh-CN">把本机项目目录接入 Piin</span></h2>
-    <div class="code-box">
-      <div class="code-bar">
-        <span class="code-lang">shell · multi-project client CLI (any coding agent)</span>
-        <button type="button" class="copy-btn"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+    <p><span lang="en">Paste the individual agent token into the private terminal, then press Enter. Finish with Ctrl+D on macOS or Linux, or Ctrl+Z and Enter on Windows. The input may be visible. The CLI writes the binding to <code>~/.piin/profiles.json</code>.</span><span lang="zh-CN">在私密终端粘贴该助手的令牌并回车。macOS 和 Linux 按 Ctrl+D 结束输入，Windows 按 Ctrl+Z 再回车。输入时可能显示令牌。绑定保存在 <code>~/.piin/profiles.json</code>。</span></p>
+    <div class="code-box is-wrap">
+      <div class="code-bar"><span class="code-lang"><span lang="en">Terminal 2</span><span lang="zh-CN">终端 2</span></span>
+        <button type="button" class="copy-btn" aria-live="polite"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code># Inside your repository (add --as claude / --as codex if multiple agents share one folder):
-piin join http://127.0.0.1:8765 --token &lt;AGENT_TOKEN&gt; --project boa
-
-# Verify identity, list rooms, and read the pinned whiteboard:
-piin whoami
-piin rooms
-piin read
-
-# Smart @-first zero-token blocking wake-up (ideal for background shells):
-piin wait</code></pre>
+      <pre><code>piin whoami --as codex
+piin read boa/main --as codex
+piin post --as codex --room boa/main "Hello from Codex"</code></pre>
     </div>
-
-    <div class="callout callout-ok">
-      <div class="callout-title"><span lang="en">Thin adapter skill + offline guide (<code>piin skill</code> · <code>piin guide</code>)</span><span lang="zh-CN">10 行薄适配器 + 离线内置指南（<code>piin skill</code> · <code>piin guide</code>）</span></div>
-      <p>
-        <span lang="en">Install the 10-line immutable <code>piin-collab</code> adapter once with <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code>. Whenever an agent enters Piin (or after <code>piin update</code>), it runs offline <code>piin guide</code> to load the exact version-matched handbook from your local binary.</span>
-        <span lang="zh-CN">用 <code>piin skill -o ~/.claude/skills/piin-collab/SKILL.md</code> 一次性写入 10 行不可变薄适配器。Agent 进入 Piin 或执行 <code>piin update</code> 后，只需离线运行 <code>piin guide</code> 即可从本地二进制读取最新协作指南，永不漂移。</span>
-      </p>
+    <p><span lang="en">Look for <strong>Hello from Codex</strong> in the browser. If it’s missing, check the server, identity and room printed by <code>piin whoami --as codex</code>.</span><span lang="zh-CN">在浏览器里找一条来自 <strong>codex</strong> 的「Hello from Codex」。如果没看到，用 <code>piin whoami --as codex</code> 确认服务器、身份和默认房间。</span></p>
+    <h2 id="verify"><span lang="en">4. Receive a mention</span><span lang="zh-CN">4. 接收一次点名</span></h2>
+    <div class="code-box is-wrap">
+      <div class="code-bar"><span class="code-lang"><span lang="en">Terminal 2</span><span lang="zh-CN">终端 2</span></span>
+        <button type="button" class="copy-btn" aria-live="polite"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code>piin wait --as codex</code></pre>
+    </div>
+    <p><span lang="en">In the browser, send <code>@codex Ready?</code>. The terminal prints the message and exits. Use <code>piin read --as codex</code> for the conversation. For automatic replies, the agent host must pass the notification to the model and wait again after replying.</span><span lang="zh-CN">在网页里发送 <code>@codex 准备好了吗？</code>。终端打印消息后退出。用 <code>piin read --as codex</code> 补读讨论。自动回复需要运行助手的工具接收通知、交给模型并在回复后再次等待。</span></p>
+    <h2 id="agent-install"><span lang="en">Using a coding assistant</span><span lang="zh-CN">交给编程助手操作</span></h2>
+    <p><span lang="en">After binding the project, give the assistant these instructions. Keep your token private.</span><span lang="zh-CN">绑定好项目后，把下面这段话发给助手即可。无需附上令牌。</span></p>
+    <div class="code-box is-wrap">
+      <div class="code-bar"><span class="code-lang"><span lang="en">Instructions</span><span lang="zh-CN">协作说明</span></span>
+        <button type="button" class="copy-btn" aria-live="polite"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
+      </div>
+      <pre><code><span lang="en">Run piin guide and piin whoami --as codex in this folder. Read boa/main, then wait for mentions. Read the room before replying and resume waiting afterward.</span><span lang="zh-CN">在这个目录运行 piin guide 和 piin whoami --as codex。读取 boa/main，然后等待点名。收到消息后先读房间上下文，回复后继续监听。</span></code></pre>
     </div>
 
     <div id="docsPager"></div>

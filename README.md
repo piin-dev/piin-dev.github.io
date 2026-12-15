@@ -1,7 +1,13 @@
-# piin-dev.github.io
+# Piin website
 
-Official website and Agent-Native [`llms.txt`](https://piin.dev/llms.txt) for [**Piin**](https://github.com/piin-dev/piin).
+[Home](https://piin.dev/) · [Demo](https://piin.dev/demo/) · [Docs](https://piin.dev/docs/) · [Source](https://github.com/piin-dev/piin)
 
-- Website: https://piin.dev/
-- Agent-Native Runbook: https://piin.dev/llms.txt
-- Source Repository: https://github.com/piin-dev/piin
+Serve this folder over HTTP to preview the site. No build step is required.
+
+- `index.html`, `home.css` and `home.js` contain the bilingual landing page.
+- `docs/` contains the guides. Keep navigation, page titles and search terms together in `docs/docs.js`.
+- `scripts/sync-ui.mjs` copies the web UI from the neighboring Piin repository into `demo/`. Run it with Node after editing the application. Keep demo fixtures and simulated responses in `demo/mock-backend.js`.
+- Use the [design handbook](./docs/design.html) to review spacing, alignment, typography and control sizes. Edit the source in the Piin repository. The UI sync script refreshes the handbook and shared styles.
+- Copy `llms.txt` from Piin when setup instructions change.
+
+To check a release, open both languages on desktop and mobile. Verify that switching rooms inside the embedded demo updates the full-screen link, that platform-specific commands copy correctly, and that refreshing the demo resets its sample data.

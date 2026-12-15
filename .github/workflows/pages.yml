@@ -27,7 +27,7 @@ jobs:
       - name: Stage static site
         run: |
           mkdir -p _site
-          cp -r demo docs index.html docs.html llms.txt robots.txt sitemap.xml .nojekyll CNAME _site/
+          cp -r demo docs index.html home.css home.js piin.svg docs.html llms.txt robots.txt sitemap.xml .nojekyll CNAME _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

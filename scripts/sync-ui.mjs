@@ -17,6 +17,10 @@ const remoteBase = 'https://raw.githubusercontent.com/piin-dev/piin/main/interna
 const FILES = [
   'index.html',
   'app.css',
+  'tokens.css',
+  'language.js',
+  'archive.js',
+  'files.js',
   'markdown.js',
   'state.js',
   'store.js',
@@ -66,6 +70,12 @@ for (const file of FILES) {
   writeFileSync(join(demoDir, file), content, 'utf8');
   totalBytes += Buffer.byteLength(content, 'utf8');
 }
+
+// Render the project handbook with the same CSS as the live demo.
+const handbook = (await readSource('../../../docs/design.html'))
+  .replace('../internal/piin/ui/app.css', '../demo/app.css')
+  .replaceAll('assets/avatar.svg', '../piin.svg');
+writeFileSync(join(rootDir, 'docs', 'design.html'), handbook, 'utf8');
 
 for (const obsolete of OBSOLETE_FILES) {
   const p = join(demoDir, obsolete);

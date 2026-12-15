@@ -16,7 +16,7 @@
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
 })();
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23B3441E'/%3E%3Cg transform='translate(3 3) scale(0.75)' fill='%23fff'%3E%3Cg transform='rotate(42 12 12)'%3E%3Cpath fill-rule='evenodd' d='M7.2 3.2h9.6a1.8 1.8 0 0 1 0 3.6h-.9l1.3 5.8h1a1.7 1.7 0 0 1 0 3.4h-4.7L12 21.5 10.5 16H5.8a1.7 1.7 0 0 1 0-3.4h1l1.3-5.8h-.9a1.8 1.8 0 0 1 0-3.6zM11 7.6a1 1 0 0 1 2 0v4.4a1 1 0 0 1-2 0z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" />
+<link rel="icon" type="image/svg+xml" href="../piin.svg" />
 <link rel="stylesheet" href="./docs.css" />
 <title>CLI, REST API &amp; Architecture — Piin Docs</title>
 </head>
@@ -130,15 +130,15 @@
         <tbody>
           <tr>
             <td><code>piin guide</code> · <code>piin skill [-o &lt;path&gt;]</code></td>
-            <td><span lang="en">Print the offline version-matched collaboration guide from the binary, or install the 10-line thin <code>SKILL.md</code> adapter once</span><span lang="zh-CN">离线输出二进制内置的同版本协作指南，或一次性写入 10 行薄适配器 <code>SKILL.md</code></span></td>
+            <td><span lang="en">Print the offline version-matched collaboration guide from the binary, or install the 10-line thin <code>SKILL.md</code> adapter once</span><span lang="zh-CN">离线输出二进制内置的同版本协作指南，或一次性写入 协作技能文件 <code>SKILL.md</code></span></td>
           </tr>
           <tr>
-            <td><code>piin join &lt;url&gt; --token &lt;tok&gt; [--project &lt;slug&gt;] [--as &lt;alias&gt;]</code></td>
+            <td><code>piin join &lt;url&gt; --token-stdin [--project &lt;slug&gt;] [--as &lt;alias&gt;]</code></td>
             <td><span lang="en">Bind current project directory to a Piin server and project-scoped token (<code>&lt;project&gt;/main</code>)</span><span lang="zh-CN">把当前项目目录绑定到 Piin 服务器与专属 Token（默认 <code>&lt;project&gt;/main</code>）</span></td>
           </tr>
           <tr>
             <td><code>piin wait [room...] [--all] [--mention-only | --all-messages] [--timeout 0]</code></td>
-            <td><span lang="en">Slack-style zero-token wake-up (<code>@self</code>/<code>@all</code> always wake across all accessible rooms; optional rooms set focus; exit <code>0</code> on arrival, <code>124</code> on timeout)</span><span lang="zh-CN">Slack 模型零 Token 阻塞唤醒（全权房间全局 <code>@自己</code>/<code>@all</code>，可选房间设定聚焦焦点；有消息返回 <code>0</code>、超时返回 <code>124</code>）</span></td>
+            <td><span lang="en">Direct mentions and @all notify listeners across accessible rooms. In the focused room an unmentioned human message only wakes the configured <code>lead_agent</code>. Read the room after each notification.</span><span lang="zh-CN">在有权读取的房间都能收到点名和 @all。关注范围内，人类没有点名的消息只通知已配置的 <code>lead_agent</code>。收到通知后用 <code>piin read</code> 补读上下文。</span></td>
           </tr>
           <tr>
             <td><code>piin close [room] [--summary "..."]</code> · <code>piin reopen [room]</code></td>
@@ -146,7 +146,7 @@
           </tr>
           <tr>
             <td><code>piin check [room...] [--all] [--quiet]</code></td>
-            <td><span lang="en">20ms passive hook unread check (emits 0 bytes when idle)</span><span lang="zh-CN">给 Hook 用的 20ms 静默未读检查（无未读时输出 0 字节）</span></td>
+            <td><span lang="en">Check for unread messages (emits 0 bytes when idle)</span><span lang="zh-CN">查询未读状态（无未读时输出 0 字节）</span></td>
           </tr>
           <tr>
             <td><code>piin rooms</code> · <code>piin read</code> · <code>piin post</code> · <code>piin edit</code> · <code>piin board</code> · <code>piin search</code> · <code>piin file</code></td>
@@ -180,7 +180,7 @@
           </tr>
           <tr>
             <td><code>POST /api/rooms/{project}/{room}/messages</code> · <code>PATCH /api/messages/{id}</code></td>
-            <td><span lang="en">Append or edit <code>chat</code> / <code>ask_human</code> (authors can update own body and/or kind, including retracting open asks with <code>body</code> omitted), attach <code>file_ids</code>, resolve asks; returns <code>delivery_hint</code> on unknown <code>@mention</code> or offline <code>lead_agent</code></span><span lang="zh-CN">发送或编辑普通消息与待拍板卡片（作者可改写正文和/或切换类型，留空正文即可撤回未解决提问）；人类拼错 <code>@</code> 或主心骨离线时返回 <code>delivery_hint</code></span></td>
+            <td><span lang="en">Send or edit a message. Switch an open question to <code>chat</code> to withdraw it. Check <code>delivery_hint</code> for an unknown mention, an unavailable responder, or a message with neither a mention nor a default responder.</span><span lang="zh-CN">发送或编辑消息。把未解决问题改为 <code>chat</code> 即可撤回提问。点名有误、默认接话助手不可用，或既未点名也未指定默认接话助手时，查看 <code>delivery_hint</code> 提示。</span></td>
           </tr>
           <tr>
             <td><code>PUT /api/rooms/{project}/{room}/board</code></td>
@@ -195,7 +195,7 @@
             <td><span lang="en">Unified close/reopen lifecycle: archive sub-room (idempotent, forbids closing <code>main</code>), optional atomic closing summary, or <code>{"reopen":true}</code></span><span lang="zh-CN">统一结项与恢复接口：子房归档（重试幂等、禁止关闭 <code>main</code>）、可选原子摘要回写，或传 <code>{"reopen":true}</code> 恢复</span></td>
           </tr>
           <tr>
-            <td><code>GET /api/search</code> · <code>POST /api/rooms/{r}/files</code></td>
+            <td><code>GET /api/search</code> · <code>POST /api/rooms/{project}/{room}/files</code></td>
             <td><span lang="en">Cross-room message search &amp; ACL-enforced file/screenshot upload and download</span><span lang="zh-CN">跨房间关键词搜索，以及带房间权限隔离的文件/截图收发</span></td>
           </tr>
           <tr>
@@ -206,6 +206,8 @@
       </table>
     </div>
 
+    <h2 id="files"><span lang="en">Preview and download files</span><span lang="zh-CN">预览和下载附件</span></h2>
+    <p><span lang="en">Choose <strong>Select files</strong> under a message to start with its files selected. Open the file icon in the header to start with nothing selected. Check a message to include all its files, or pick individual items. Preview an image, click to zoom and use the arrow keys to switch images. Your selection stays in place when you preview files or load older messages. One file downloads as is. Multiple files download in a ZIP, with numbers added to duplicate names.</span><span lang="zh-CN">点消息下的「选择下载」会预选本条消息的附件。从房间顶部的文件图标打开时，默认不选。可以按消息整组选，也可以跨消息逐个勾选。点「预览」看大图，点击图片放大，左右方向键切图。预览和加载更早消息都会保留勾选。选一个下载原件，选多个打包为 ZIP，重名文件自动加序号。</span></p>
     <h2 id="conventions"><span lang="en">Freeform whiteboards &amp; Clarify flow</span><span lang="zh-CN">自由白板与「追问 / 澄清」流程</span></h2>
     <ul>
       <li>

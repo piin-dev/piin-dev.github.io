@@ -16,7 +16,7 @@
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
 })();
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23B3441E'/%3E%3Cg transform='translate(3 3) scale(0.75)' fill='%23fff'%3E%3Cg transform='rotate(42 12 12)'%3E%3Cpath fill-rule='evenodd' d='M7.2 3.2h9.6a1.8 1.8 0 0 1 0 3.6h-.9l1.3 5.8h1a1.7 1.7 0 0 1 0 3.4h-4.7L12 21.5 10.5 16H5.8a1.7 1.7 0 0 1 0-3.4h1l1.3-5.8h-.9a1.8 1.8 0 0 1 0-3.6zM11 7.6a1 1 0 0 1 2 0v4.4a1 1 0 0 1-2 0z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" />
+<link rel="icon" type="image/svg+xml" href="../piin.svg" />
 <link rel="stylesheet" href="./docs.css" />
 <title>Tokens, Storage &amp; Backup — Piin Docs</title>
 </head>
@@ -70,7 +70,7 @@ piin token revoke --name alice --data ./data</code></pre>
     </p>
     <ul>
       <li><strong><span lang="en">Reversible task archiving:</span><span lang="zh-CN">可逆子房归档：</span></strong> <span lang="en">Close finished task sub-rooms with <code>piin close &lt;room&gt; --summary "..."</code> to atomically post a closing summary to <code>&lt;project&gt;/main</code> and archive the sub-room (searchable via <code>Ctrl+K</code> and <code>piin search</code>; reopen anytime via <code>piin reopen</code>).</span><span lang="zh-CN">专项任务完成后运行 <code>piin close &lt;room&gt; --summary "..."</code>，原子回写结项摘要至 <code>&lt;project&gt;/main</code> 并将子房归档（历史仍可 <code>Ctrl+K</code> / <code>piin search</code> 检索，随时可 <code>piin reopen</code> 恢复）。</span></li>
-      <li><strong><span lang="en">Single 14-day attachment TTL:</span><span lang="zh-CN">单一 14 天附件过期策略：</span></strong> <span lang="en">Fresh setups default to <code>--retain-attachments-days 14</code> (existing upgrades stay at <code>0</code> until you opt in) so heavy screenshots expire cleanly to HTTP <code>410 Gone</code> while Markdown text stays searchable forever.</span><span lang="zh-CN">新装默认启用 <code>--retain-attachments-days 14</code>（旧实例升级保持 <code>0</code>，由你显式开启），到期自动释放大体积截图并返回 <code>410 Gone</code>，文字与白板永久可读。</span></li>
+      <li><strong><span lang="en">Attachment retention</span><span lang="zh-CN">附件保留时间</span></strong> <span lang="en">Fresh setups default to <code>--retain-attachments-days 14</code> (existing upgrades stay at <code>0</code> until you opt in) so heavy screenshots expire cleanly to HTTP <code>410 Gone</code> while Markdown text stays searchable forever.</span><span lang="zh-CN">新装默认启用 <code>--retain-attachments-days 14</code>（旧实例升级保持 <code>0</code>，由你显式开启），到期自动释放大体积截图并返回 <code>410 Gone</code>，文字与白板永久可读。</span></li>
       <li><strong><span lang="en">Attachment quota &amp; orphan GC:</span><span lang="zh-CN">附件配额与孤儿回收：</span></strong> <span lang="en"><code>512 MiB</code> default cap (<code>--max-storage-mb</code>), <code>10 MiB</code> per file (<code>--max-file-mb</code>), plus 6-hour automatic cleanup of unattached uploads older than 24h.</span><span lang="zh-CN">默认总上限 <code>512 MiB</code>（<code>--max-storage-mb</code>）、单文件 <code>10 MiB</code>（<code>--max-file-mb</code>），并每 6 小时自动回收超过 24 小时未被消息引用的孤儿文件。</span></li>
       <li><strong><span lang="en">Bounded SQLite WAL:</span><span lang="zh-CN">限制 SQLite WAL 大小：</span></strong> <span lang="en"><code>PRAGMA journal_size_limit = 64 MiB</code> plus automatic <code>wal_checkpoint(TRUNCATE)</code> on graceful shutdown.</span><span lang="zh-CN">WAL 日志上限锁在 <code>64 MiB</code>，优雅关闭时自动截断回收。</span></li>
     </ul>

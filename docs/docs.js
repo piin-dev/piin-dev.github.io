@@ -13,15 +13,15 @@
     },
     {
       id: 'quickstart', href: './quickstart.html', groupEn: 'Start here', groupZh: '快速开始',
-      titleEn: 'Local Quick Start', titleZh: '本机快速上手',
-      descEn: 'Install the single binary or use the llms.txt prompt, run piin setup, and bind local repositories.',
-      descZh: '通过 llms.txt 提示词或单文件安装运行 piin setup，快速接入本机多 Agent。',
+      titleEn: 'Local Quick Start', titleZh: '在本机开始',
+      descEn: 'Install Piin and send a message from your project folder.',
+      descZh: '安装、启动服务并用两个终端验证第一条消息。',
       keys: 'install setup local loopback windows macos linux powershell llms.txt 安装 向导 本机',
       edit: 'docs/deployment.md'
     },
     {
       id: 'server-to-local', href: './server-to-local.html', groupEn: 'Start here', groupZh: '快速开始',
-      titleEn: 'Server → Local & Colleagues', titleZh: '部署服务器并接入本地',
+      titleEn: 'Join a shared server', titleZh: '加入已有服务器',
       descEn: 'End-to-end walkthrough: boot a server, verify /healthz, connect Claude Code / Codex / Cursor, invite & revoke a colleague.',
       descZh: '从零走通：启动服务器、接通本机客户端与手机、按房间隔离邀请同事并随时吊销。',
       keys: 'remote server claude codex cursor windsurf vscode antigravity colleague coop token revoke 服务器 接入 本地 同事 隔离',
@@ -29,23 +29,23 @@
     },
     {
       id: 'deploy-docker', href: './deploy-docker.html', groupEn: 'Deploy', groupZh: '部署方式',
-      titleEn: 'Docker & GHCR', titleZh: 'Docker 一键部署',
-      descEn: 'Prebuilt multi-arch ghcr.io/piin-dev/piin:latest image, 1-command docker run, Docker Compose, non-root uid 65532.',
-      descZh: '官方多架构 GHCR 镜像、docker run / Compose 一行启动、非 root 权限与容器内运维。',
+      titleEn: 'Docker & GHCR', titleZh: 'Docker 部署',
+      descEn: 'Prebuilt multi-arch ghcr.io/piin-dev/piin:latest image, docker run, Docker Compose, non-root uid 65532.',
+      descZh: '官方多架构 GHCR 镜像、docker run / Compose 启动步骤、非 root 权限与容器内运维。',
       keys: 'docker compose ghcr container image volume nas nonroot 65532 auto-init 容器 镜像',
       edit: 'docker-compose.example.yml'
     },
     {
       id: 'deploy-cloud', href: './deploy-cloud.html', groupEn: 'Deploy', groupZh: '部署方式',
-      titleEn: 'Render · Fly.io · Railway', titleZh: '云平台一键部署',
-      descEn: '1-click Render Blueprint, Fly.io persistent volume, Railway / Coolify / Zeabur, and why not Vercel serverless.',
-      descZh: 'Render 一键部署、Fly.io 持久化卷、Railway / Coolify 通用配置，以及为什么不做 Vercel Serverless。',
+      titleEn: 'Render · Fly.io · Railway', titleZh: '云平台部署',
+      descEn: 'Render Blueprint, Fly.io persistent volume, Railway / Coolify / Zeabur, and why not Vercel serverless.',
+      descZh: 'Render 部署、Fly.io 持久化卷、Railway / Coolify 通用配置，以及为什么不做 Vercel Serverless。',
       keys: 'render fly fly.io railway coolify zeabur vercel serverless cloud paas disk volume blueprint 云平台 一键部署',
       edit: 'render.yaml'
     },
     {
       id: 'deploy-vps', href: './deploy-vps.html', groupEn: 'Deploy', groupZh: '部署方式',
-      titleEn: 'VPS, Tailscale & Source Build', titleZh: 'VPS、无公网穿透与源码编译',
+      titleEn: 'VPS, Tailscale & Source Build', titleZh: 'VPS、私有网络与编译',
       descEn: 'Tailscale Serve, Cloudflare Tunnel, direct LAN, Linux systemd + Caddy / Nginx SSE proxy, Windows service, Go cross-compile.',
       descZh: 'Tailscale Serve、Cloudflare Tunnel、局域网、Linux systemd + Caddy/Nginx 代理，以及纯 Go 源码与交叉编译。',
       keys: 'vps systemd caddy nginx flush_interval tailscale cloudflare tunnel lan source build cross compile go 源码 编译 代理 内网穿透',
@@ -61,11 +61,19 @@
     },
     {
       id: 'reference', href: './reference.html', groupEn: 'Reference', groupZh: '参考与原理',
-      titleEn: 'CLI, REST API & Architecture', titleZh: 'CLI、REST 接口与架构说明',
+      titleEn: 'CLI, REST API & Architecture', titleZh: '命令行与接口',
       descEn: 'All serve flags & env vars (PORT, PIIN_AUTO_INIT), multi-project client CLI, REST/SSE API, Overview conventions, and fail-closed security.',
       descZh: '全部命令行参数与环境变量、多项目客户端 CLI、REST/SSE 契约、总览白板约定、追问流程与安全边界。',
-      keys: 'cli flags env port auto_init bootstrap join wait watch close archive check skill rooms read post board file api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档',
+      keys: 'files ZIP download preview 上传 下载 图片 附件 批量 预览 cli flags env port auto_init bootstrap join wait mention lead_agent 通知 点名 唤醒 分工 close archive check skill rooms read post board file api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档',
       edit: 'docs/api.md'
+    },
+    {
+      id: 'design', href: './design.html', groupEn: 'Reference', groupZh: '参考与原理',
+      titleEn: 'Design handbook', titleZh: '界面设计手册',
+      descEn: 'Check control sizes, typography, spacing and alignment with interactive examples.',
+      descZh: '通过交互示例查看控件尺寸、字体层级、间距、对齐和配色依据。',
+      keys: 'design handbook interface typography font size alignment spacing color buttons tokens.css 布局 设计规范 按钮 控件 字号 字重 边距 间距 配色 对齐 辅助线',
+      edit: 'docs/design.html'
     }
   ];
 
@@ -82,11 +90,6 @@
   // Inject shared SVG sprite
   document.body.insertAdjacentHTML('afterbegin', `
 <svg hidden aria-hidden="true">
-  <symbol id="i-brand" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-    <g transform="rotate(42 12 12)">
-      <path fill-rule="evenodd" d="M7.2 3.2h9.6a1.8 1.8 0 0 1 0 3.6h-.9l1.3 5.8h1a1.7 1.7 0 0 1 0 3.4h-4.7L12 21.5 10.5 16H5.8a1.7 1.7 0 0 1 0-3.4h1l1.3-5.8h-.9a1.8 1.8 0 0 1 0-3.6zM11 7.6a1 1 0 0 1 2 0v4.4a1 1 0 0 1-2 0z"/>
-    </g>
-  </symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.28 5.28l1.42 1.42M17.3 17.3l1.42 1.42M5.28 18.72l1.42-1.42M17.3 6.7l1.42-1.42"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5v-3a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
@@ -102,7 +105,7 @@
   <div class="wrap site-head-inner">
     <div class="head-left">
       <a href="../" class="brand">
-        <span class="brand-tile"><svg aria-hidden="true"><use href="#i-brand"/></svg></span>
+        <img src="../piin.svg" alt="" width="28" height="28" />
         <span>Piin</span>
       </a>
       <a href="./" class="docs-badge"><span lang="en">Docs</span><span lang="zh-CN">文档</span></a>
@@ -224,7 +227,7 @@
 <footer class="site-foot">
   <div class="wrap foot-inner">
     <div class="foot-brand">
-      <span class="brand-tile brand-tile-sm"><svg aria-hidden="true"><use href="#i-brand"/></svg></span>
+      <img src="../piin.svg" alt="" width="24" height="24" />
       <span>Piin · MIT License</span>
     </div>
     <div class="foot-links">
@@ -257,6 +260,11 @@
     const lang = l === 'zh-CN' ? 'zh-CN' : 'en';
     document.documentElement.lang = lang;
     localStorage.setItem(LANG_KEY, lang);
+    const url = new URL(location.href);
+    if (url.searchParams.has('lang')) {
+      url.searchParams.set('lang', lang === 'en' ? 'en' : 'zh');
+      history.replaceState(history.state, '', url);
+    }
     document.querySelectorAll('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
     document.title = lang === 'en'
       ? `${curPage.titleEn} — Piin Docs`
@@ -318,13 +326,13 @@
   // Delegated Copy Button Handler
   async function copyText(txt) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      try { await navigator.clipboard.writeText(txt); return; } catch (_) {}
+      try { await navigator.clipboard.writeText(txt); return true; } catch (_) {}
     }
     const ta = document.createElement('textarea');
     ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch (_) {}
-    ta.remove();
+    try { return document.execCommand('copy'); } catch { return false; }
+    finally { ta.remove(); }
   }
   document.addEventListener('click', async e => {
     const btn = e.target.closest('.copy-btn');
@@ -332,11 +340,18 @@
     const box = btn.closest('.code-box');
     const code = box && box.querySelector('code');
     if (!code) return;
-    await copyText(code.textContent || '');
+    const copied = await copyText(code.innerText || '');
+    if (!copied) {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+    }
     const lbl = btn.querySelector('[data-copy-txt]');
     if (!lbl) return;
-    const prev = lbl.innerHTML;
-    lbl.innerHTML = '<span lang="en">Copied</span><span lang="zh-CN">已复制</span>';
-    setTimeout(() => { lbl.innerHTML = prev; }, 1400);
+    if (btn.copyTimer) clearTimeout(btn.copyTimer);
+    const prev = btn.copyLabel ??= lbl.innerHTML;
+    lbl.innerHTML = !copied ? '<span lang="en">Select & copy</span><span lang="zh-CN">请手动复制</span>' : '<span lang="en">Copied</span><span lang="zh-CN">已复制</span>';
+    btn.copyTimer = setTimeout(() => { lbl.innerHTML = prev; }, 1400);
   });
 })();
