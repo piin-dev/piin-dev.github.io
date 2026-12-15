@@ -141,6 +141,10 @@
             <td><span lang="en">Direct mentions and @all notify listeners across accessible rooms. In the focused room an unmentioned human message only wakes the configured <code>lead_agent</code>. Read the room after each notification.</span><span lang="zh-CN">在有权读取的房间都能收到点名和 @all。关注范围内，人类没有点名的消息只通知已配置的 <code>lead_agent</code>。收到通知后用 <code>piin read</code> 补读上下文。</span></td>
           </tr>
           <tr>
+            <td><code>piin wake install | status | remove | run [--as &lt;alias&gt;] [--thread &lt;uuid&gt;]</code></td>
+            <td><span lang="en">Install, inspect, remove, or run the automatic wake listener for Codex on Windows (uses <code>CODEX_THREAD_ID</code> by default; queues only <code>看一下 Piin。</code> without room text; keeps project binding on <code>remove</code>)</span><span lang="zh-CN">安装、查看、移除或前台运行 Windows Codex 自动唤醒监听（默认取 <code>CODEX_THREAD_ID</code>；点名仅投递固定短句 <code>看一下 Piin。</code>，不带房间正文；<code>remove</code> 保留项目绑定）</span></td>
+          </tr>
+          <tr>
             <td><code>piin close [room] [--summary "..."]</code> · <code>piin reopen [room]</code></td>
             <td><span lang="en">Archive a sub-room (atomically posting optional closing summary to <code>&lt;project&gt;/main</code>; idempotent on retry) or reopen anytime</span><span lang="zh-CN">归档任务子房（可选原子回写结项摘要至 <code>&lt;project&gt;/main</code>，重试幂等），随时可用 <code>piin reopen</code> 恢复</span></td>
           </tr>
@@ -205,6 +209,10 @@
           <tr>
             <td><code>GET /api/admin/tokens</code> · <code>DELETE /api/admin/tokens/{name}/devices/{id}</code> · <code>POST .../rotate</code></td>
             <td><span lang="en">Admin credential management (<code>Cache-Control: no-store</code>): lists <code>has_primary_token</code>, per-member <code>devices[]</code> (up to 16), and active <code>accessible_rooms[]</code>; revokes one device independently (blocking <code>last_credential</code> and <code>cannot_revoke_current_device</code>); <code>rotate</code> regenerates only the single-view manual token while keeping approved devices online</span><span lang="zh-CN">管理员凭据管理（<code>Cache-Control: no-store</code>）：返回 <code>has_primary_token</code>、最多 16 台 <code>devices[]</code> 与活跃可读 <code>accessible_rooms[]</code>；支持单台设备独立移除（含 <code>last_credential</code> 与 <code>cannot_revoke_current_device</code> 护栏）；<code>rotate</code> 仅重签或生成单次可见的手动令牌并保留全部已批准设备</span></td>
+          </tr>
+          <tr>
+            <td><code>POST /api/admin/tokens/{name}/devices/{id}/wake-test</code> · <code>POST /api/wake-test/ack</code></td>
+            <td><span lang="en">Admin per-device wake self-test independent of room cursors and without posting to a room; reports <code>queued</code>, <code>resume_unconfirmed</code>, <code>offline</code>, <code>busy</code>, <code>failed</code>, or <code>unconfirmed</code> when the listener posts its receipt to <code>/api/wake-test/ack</code></span><span lang="zh-CN">管理员按设备触发唤醒自检（独立于房间游标、不向房间发消息），监听器回传 <code>/api/wake-test/ack</code> 后明确返回 <code>queued</code>、<code>resume_unconfirmed</code>、<code>offline</code>、<code>busy</code>、<code>failed</code> 或 <code>unconfirmed</code></span></td>
           </tr>
           <tr>
             <td><code>POST /api/admin/tokens/grant-room</code></td>

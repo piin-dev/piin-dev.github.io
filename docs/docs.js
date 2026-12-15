@@ -16,7 +16,7 @@
       titleEn: 'Local Quick Start', titleZh: '在本机开始',
       descEn: 'Install Piin and send a message from your project folder.',
       descZh: '安装、启动服务并用两个终端验证第一条消息。',
-      keys: 'install setup local loopback windows macos linux powershell llms.txt device approval join code 安装 向导 本机 设备审批 短码 核对码',
+      keys: 'install setup local loopback windows macos linux powershell llms.txt device approval join code wake codex thread 安装 向导 本机 设备审批 短码 核对码 自动唤醒 唤醒',
       edit: 'docs/deployment.md'
     },
     {
@@ -24,7 +24,7 @@
       titleEn: 'Join a shared server', titleZh: '加入已有服务器',
       descEn: 'End-to-end walkthrough: boot a server, verify /healthz, join via Web UI device approval or token, invite & revoke a colleague.',
       descZh: '从零走通：启动服务器、核对 /healthz、通过网页端设备审批或令牌接入助手、按房间隔离邀请同事并随时吊销。',
-      keys: 'remote server claude codex cursor windsurf vscode antigravity colleague coop token revoke device approval join code 服务器 接入 本地 同事 隔离 设备审批 核对码 短码',
+      keys: 'remote server claude codex cursor windsurf vscode antigravity colleague coop token revoke device approval join code wake wake-test thread queue 服务器 接入 本地 同事 隔离 设备审批 核对码 短码 自动唤醒 测试唤醒 唤醒',
       edit: 'docs/deployment.md'
     },
     {
@@ -64,7 +64,7 @@
       titleEn: 'CLI, REST API & Architecture', titleZh: '命令行与接口',
       descEn: 'All serve flags & env vars (PORT, PIIN_AUTO_INIT), multi-project client CLI, REST/SSE API, Overview conventions, and fail-closed security.',
       descZh: '全部命令行参数与环境变量、多项目客户端 CLI、REST/SSE 契约、总览白板约定、追问流程与安全边界。',
-      keys: 'files ZIP download preview 上传 下载 图片 附件 批量 预览 cli flags env port auto_init bootstrap join join-requests device approval wait mention lead_agent 通知 点名 唤醒 分工 close archive check skill rooms read post board file api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档 设备审批 核对码',
+      keys: 'files ZIP download preview 上传 下载 图片 附件 批量 预览 cli flags env port auto_init bootstrap join join-requests device approval wake wake-test codex thread wait mention lead_agent 通知 点名 唤醒 自动唤醒 测试唤醒 分工 close archive check skill rooms read post board file api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档 设备审批 核对码',
       edit: 'docs/api.md'
     },
     {
