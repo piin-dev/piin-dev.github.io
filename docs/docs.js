@@ -64,7 +64,7 @@
       titleEn: 'CLI, REST API & Architecture', titleZh: '命令行与接口',
       descEn: 'All serve flags & env vars (PORT, PIIN_AUTO_INIT), multi-project client CLI, REST/SSE API, Overview conventions, and fail-closed security.',
       descZh: '全部命令行参数与环境变量、多项目客户端 CLI、REST/SSE 契约、总览白板约定、追问流程与安全边界。',
-      keys: 'files ZIP download preview 上传 下载 图片 附件 批量 预览 cli flags env port auto_init bootstrap join join-requests device approval login_method token_web token_cli device_code me device sign out wait exec wake codex claude mention lead_agent 通知 点名 唤醒 持续唤醒 自动唤醒 已登录设备 登录方式 退出登录 分工 close archive check skill rooms read post board file api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档 设备审批 核对码',
+      keys: 'reply quote mention follow up resolve 回复 引用 点名 追问 解决 files ZIP download preview 上传 下载 图片 附件 批量 预览 cli flags env port auto_init bootstrap join join-requests device approval login_method token_web token_cli device_code me device sign out wait exec wake codex claude mention lead_agent 通知 点名 唤醒 持续唤醒 自动唤醒 已登录设备 登录方式 退出登录 分工 close archive check skill rooms read post board file api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档 设备审批 核对码',
       edit: 'docs/api.md'
     },
     {
