@@ -11,8 +11,9 @@
   const embedMode = qs.get('embed') === '1';
 
   try {
-    if (!localStorage.getItem('piin_bearer_token')) {
-      localStorage.setItem('piin_bearer_token', 'piin_demo_owner');
+    const savedTok = localStorage.getItem('piin_bearer_token');
+    if (!savedTok || savedTok === 'piin_demo_owner' || savedTok.startsWith('piin_demo_sample_')) {
+      localStorage.setItem('piin_bearer_token', 'piin_demo_owner_web');
     }
     if (embedMode) {
       localStorage.setItem('piin_panel_open', '1');
@@ -246,11 +247,18 @@
     ['support/inbox', 8]
   ]);
   const demoTokens = [
-    { name: 'owner', role: 'human', rooms: ['*'], perms: ['read', 'post', 'board', 'admin'], has_primary_token: true, devices: [] },
+    {
+      name: 'owner', role: 'human', rooms: ['*'], perms: ['read', 'post', 'board', 'admin'],
+      has_primary_token: true,
+      devices: [
+        { id: 'dev_demo_web01', label: sample('Demo Browser (sample)', '示例浏览器（演示数据）'), created_at: nowIso(-55), method: 'token_web' },
+        { id: 'dev_demo_cli01', label: sample('Demo Terminal (sample)', '示例终端（演示数据）'), created_at: nowIso(-190), method: 'token_cli' }
+      ]
+    },
     {
       name: 'codex', role: 'agent', rooms: ['piik/*', 'boa/main:read'], perms: ['read', 'post', 'board'],
       has_primary_token: true,
-      devices: [{ id: 'dev_demo_desk01', label: sample('Demo Workstation (sample)', '示例台式机（演示数据）'), created_at: nowIso(-240) }]
+      devices: [{ id: 'dev_demo_desk01', label: sample('Demo Workstation (sample)', '示例台式机（演示数据）'), created_at: nowIso(-240), method: 'device_code' }]
     },
     { name: 'claude', role: 'agent', rooms: ['piik/*', 'boa/main:read'], perms: ['read', 'post', 'board'], has_primary_token: true, devices: [] },
     { name: 'antigravity', role: 'agent', rooms: ['*'], perms: ['read', 'post', 'board'], has_primary_token: true, devices: [] },
@@ -258,9 +266,71 @@
     {
       name: 'ci-reader', role: 'agent', rooms: ['piik/main:read'], perms: ['read'],
       has_primary_token: false,
-      devices: [{ id: 'dev_demo_ci0001', label: sample('Demo Build Box (sample)', '示例构建机（演示数据）'), created_at: nowIso(-17) }]
+      devices: [{ id: 'dev_demo_ci0001', label: sample('Demo Build Box (sample)', '示例构建机（演示数据）'), created_at: nowIso(-17), method: 'device_code' }]
     }
   ];
+  const demoDeviceSessions = new Map([
+    ['piin_demo_owner_web', { name: 'owner', device_id: 'dev_demo_web01', login_method: 'token_web' }],
+    ['piin_demo_owner_cli', { name: 'owner', device_id: 'dev_demo_cli01', login_method: 'token_cli' }],
+    ['piin_demo_codex_desk', { name: 'codex', device_id: 'dev_demo_desk01', login_method: 'device_code' }],
+    ['piin_demo_ci_box', { name: 'ci-reader', device_id: 'dev_demo_ci0001', login_method: 'device_code' }]
+  ]);
+  const demoManualTokens = new Map([
+    ['piin_demo_owner', 'owner'],
+    ['piin_demo_codex', 'codex'],
+    ['piin_demo_claude', 'claude'],
+    ['piin_demo_antigravity', 'antigravity'],
+    ['piin_demo_group_bot', 'group-bot']
+  ]);
+  const purgeDeviceSessions = (name, keepFn = () => false) => {
+    for (const [tok, sess] of demoDeviceSessions.entries()) {
+      if (sess.name === name && !keepFn(sess.device_id)) demoDeviceSessions.delete(tok);
+    }
+  };
+  const purgeManualTokens = (name) => {
+    for (const [tok, ownerName] of demoManualTokens.entries()) {
+      if (ownerName === name) demoManualTokens.delete(tok);
+    }
+  };
+  const extractBearer = (init) => {
+    let raw = '';
+    let hasAuthHeader = false;
+    const h = init && init.headers;
+    if (h instanceof Headers) {
+      if (h.has('authorization')) { hasAuthHeader = true; raw = h.get('authorization') || ''; }
+    } else if (Array.isArray(h)) {
+      for (const [k, v] of h) {
+        if (String(k).toLowerCase() === 'authorization') { hasAuthHeader = true; raw = String(v || ''); break; }
+      }
+    } else if (h && typeof h === 'object') {
+      for (const k of Object.keys(h)) {
+        if (k.toLowerCase() === 'authorization') { hasAuthHeader = true; raw = String(h[k] || ''); break; }
+      }
+    }
+    if (!hasAuthHeader) {
+      try { return localStorage.getItem('piin_bearer_token') || ''; } catch (_) { return ''; }
+    }
+    const m = raw.match(/^\s*Bearer\s+(.+?)\s*$/i);
+    return m ? m[1] : '';
+  };
+  const resolveAuth = (init) => {
+    const tok = extractBearer(init);
+    if (!tok) return null;
+    const devSess = demoDeviceSessions.get(tok);
+    if (devSess) {
+      const principal = demoTokens.find(t => t.name === devSess.name);
+      const dev = principal && (principal.devices || []).find(d => d.id === devSess.device_id);
+      if (!dev) return null;
+      return { token: tok, principal, name: principal.name, device_id: dev.id, login_method: dev.method || devSess.login_method || 'device_code' };
+    }
+    const manualName = demoManualTokens.get(tok);
+    if (manualName) {
+      const principal = demoTokens.find(t => t.name === manualName);
+      if (!principal || !principal.has_primary_token) return null;
+      return { token: tok, principal, name: principal.name, device_id: '', login_method: 'manual' };
+    }
+    return null;
+  };
   const fakeTok = () => 'piin_demo_sample_' + Math.random().toString(16).slice(2, 10) + Math.random().toString(16).slice(2, 10);
   const canRoom = (t, room) => (t.rooms || []).some(raw => {
     const pat = raw.endsWith(':read') ? raw.slice(0, -5) : raw;
@@ -283,7 +353,12 @@
     rooms: [...(t.rooms || [])],
     perms: [...(t.perms || [])],
     has_primary_token: Boolean(t.has_primary_token),
-    devices: (t.devices || []).map(d => ({ id: d.id, label: d.label, created_at: d.created_at })),
+    devices: (t.devices || []).map(d => ({
+      id: d.id,
+      label: d.label,
+      created_at: d.created_at,
+      method: d.method || 'device_code'
+    })),
     accessible_rooms: accessibleActiveRooms(t)
   });
   let nextDemoDevSeq = 2;
@@ -463,14 +538,62 @@
 
     if (!p.startsWith('/api/')) return realFetch(input, init);
 
-    if (p === '/api/me') {
-      return jsonRes({
-        name: 'owner',
-        role: 'human',
-        rooms: ['*'],
-        perms: ['read', 'post', 'board', 'admin'],
+    const auth = resolveAuth(init);
+    if (!auth) return jsonRes({ error: 'unauthorized' }, 401);
+
+    if (p === '/api/me' && method === 'GET') {
+      const me = {
+        name: auth.principal.name,
+        role: auth.principal.role,
+        rooms: [...auth.principal.rooms],
+        perms: [...auth.principal.perms],
+        login_method: auth.login_method,
         server_version: version
-      });
+      };
+      if (auth.device_id) me.device_id = auth.device_id;
+      return jsonRes(me);
+    }
+
+    if (p === '/api/me/device' && method === 'POST') {
+      if (auth.login_method !== 'manual') {
+        return jsonRes({ error: 'manual token required to register a token login device', code: 'manual_token_required' }, 400);
+      }
+      const b = JSON.parse(init.body || '{}');
+      const client = String(b.client || '').trim().toLowerCase();
+      if (client !== 'web' && client !== 'cli') {
+        return jsonRes({ error: 'client must be "web" or "cli"', code: 'invalid_input' }, 400);
+      }
+      auth.principal.devices = auth.principal.devices || [];
+      if (auth.principal.devices.length >= 16) {
+        return jsonRes({ error: `member "${auth.name}" already has the maximum of 16 devices`, code: 'device_limit_reached' }, 409);
+      }
+      const devMethod = client === 'web' ? 'token_web' : 'token_cli';
+      const devId = `dev_demo_${String(nextDemoDevSeq++).padStart(4, '0')}`;
+      const defaultLabel = client === 'web'
+        ? sample('Web Browser (demo)', '网页浏览器（演示）')
+        : sample('CLI Terminal (demo)', 'CLI 终端（演示）');
+      const label = String(b.label || '').trim().slice(0, 80) || defaultLabel;
+      const device = { id: devId, label, created_at: nowIso(0), method: devMethod };
+      auth.principal.devices.push(device);
+      const devTok = fakeTok();
+      demoDeviceSessions.set(devTok, { name: auth.name, device_id: devId, login_method: devMethod });
+      return jsonRes({ token: devTok, device }, 201);
+    }
+
+    if (p === '/api/me/device' && method === 'DELETE') {
+      if ((auth.login_method === 'token_web' || auth.login_method === 'token_cli') && auth.device_id) {
+        const devs = auth.principal.devices || [];
+        const idx = devs.findIndex(d => d.id === auth.device_id);
+        if (idx !== -1) {
+          if (!auth.principal.has_primary_token && devs.length <= 1) {
+            return jsonRes({ error: `cannot remove the last remaining credential for "${auth.name}"`, code: 'last_credential' }, 409);
+          }
+          devs.splice(idx, 1);
+          purgeDeviceSessions(auth.name, id => id !== auth.device_id);
+          return jsonRes({ ok: true, revoked_device_id: auth.device_id });
+        }
+      }
+      return jsonRes({ ok: true, revoked_device_id: '' });
     }
 
     if (p === '/api/events') {
@@ -867,7 +990,7 @@
         if (memberObj.devices.length >= 16) {
           return jsonRes({ error: `member "${name}" already has the maximum of 16 devices`, code: 'device_limit_reached' }, 409);
         }
-        memberObj.devices.push({ id: devId, label: rec.device_name || sample('Demo Device (sample)', '示例设备（演示数据）'), created_at: nowIso(0) });
+        memberObj.devices.push({ id: devId, label: rec.device_name || sample('Demo Device (sample)', '示例设备（演示数据）'), created_at: nowIso(0), method: 'device_code' });
       } else {
         const name = String(b.name || rec.requested_name || '').trim().toLowerCase();
         if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(name)) return jsonRes({ error: 'invalid principal name', code: 'invalid_input' }, 400);
@@ -904,7 +1027,7 @@
         memberObj = {
           name, role, rooms: grantRooms, perms,
           has_primary_token: false,
-          devices: [{ id: devId, label: rec.device_name || sample('Demo Device (sample)', '示例设备（演示数据）'), created_at: nowIso(0) }]
+          devices: [{ id: devId, label: rec.device_name || sample('Demo Device (sample)', '示例设备（演示数据）'), created_at: nowIso(0), method: 'device_code' }]
         };
         demoTokens.push(memberObj);
         if (!chosenRoom) chosenRoom = accessibleActiveRooms(memberObj)[0] || rec.requested_room || 'piik/main';
@@ -986,15 +1109,24 @@
       if (demoTokens.some(t => t.name === name)) return jsonRes({ error: `principal "${name}" already exists` }, 409);
       const principal = { name, role: b.role || 'agent', rooms: b.rooms || ['*'], perms: b.perms || ['read', 'post', 'board'], has_primary_token: true, devices: [] };
       demoTokens.push(principal);
-      return jsonRes({ principal: adminTokenView(principal), token: fakeTok() }, 201);
+      const tok = fakeTok();
+      demoManualTokens.set(tok, principal.name);
+      return jsonRes({ principal: adminTokenView(principal), token: tok }, 201);
     }
     const adminRot = p.match(/^\/api\/admin\/tokens\/([^/]+)\/rotate$/);
     if (adminRot && method === 'POST') {
       const name = decodeURIComponent(adminRot[1]);
       const principal = demoTokens.find(t => t.name === name);
       if (!principal) return jsonRes({ error: 'principal not found', code: 'member_not_found' }, 404);
+      purgeManualTokens(name);
+      const newTok = fakeTok();
+      demoManualTokens.set(newTok, name);
       principal.has_primary_token = true;
-      return jsonRes({ principal: adminTokenView(principal), token: fakeTok() });
+      const keepCurrentId = (principal.name === auth.name && auth.login_method === 'token_web' && auth.device_id) ? auth.device_id : '';
+      principal.devices = (principal.devices || []).filter(d => (d.method || 'device_code') === 'device_code' || (keepCurrentId && d.id === keepCurrentId));
+      const keptIds = new Set(principal.devices.map(d => d.id));
+      purgeDeviceSessions(name, id => keptIds.has(id));
+      return jsonRes({ principal: adminTokenView(principal), token: newTok });
     }
     const adminDevWake = p.match(/^\/api\/admin\/tokens\/([^/]+)\/devices\/([^/]+)\/wake-test$/);
     if (adminDevWake && method === 'POST') {
@@ -1006,7 +1138,7 @@
       if (!dev) return jsonRes({ error: `device "${devId}" not found`, code: 'device_not_found' }, 404);
       // Sample demo response only — never triggers any real local or remote wake delivery.
       await new Promise(resolve => setTimeout(resolve, 260));
-      const status = devId === 'dev_demo_ci0001' ? 'offline' : 'queued';
+      const status = (devId === 'dev_demo_ci0001' || dev.method === 'token_web') ? 'offline' : 'queued';
       return jsonRes({
         status,
         demo: true,
@@ -1022,10 +1154,14 @@
       const devs = principal.devices || [];
       const devIdx = devs.findIndex(d => d.id === devId);
       if (devIdx === -1) return jsonRes({ error: `device "${devId}" not found`, code: 'device_not_found' }, 404);
+      if (auth.name === name && auth.device_id && auth.device_id === devId) {
+        return jsonRes({ error: 'cannot revoke the current device; sign out instead', code: 'cannot_revoke_current_device' }, 409);
+      }
       if (!principal.has_primary_token && devs.length <= 1) {
         return jsonRes({ error: `cannot remove the last remaining credential for "${name}"`, code: 'last_credential' }, 409);
       }
       devs.splice(devIdx, 1);
+      purgeDeviceSessions(name, id => id !== devId);
       return jsonRes({ ok: true, revoked_device_id: devId, principal: adminTokenView(principal) });
     }
     const adminOne = p.match(/^\/api\/admin\/tokens\/([^/]+)$/);
@@ -1041,7 +1177,9 @@
         return jsonRes({ principal: adminTokenView(demoTokens[idx]) });
       }
       if (method === 'DELETE') {
-        if (name === 'owner') return jsonRes({ error: 'cannot revoke your own active session token' }, 400);
+        if (name === auth.name) return jsonRes({ error: 'cannot revoke your own active session token' }, 400);
+        purgeManualTokens(name);
+        purgeDeviceSessions(name, () => false);
         demoTokens.splice(idx, 1);
         return jsonRes({ ok: true, revoked: name });
       }

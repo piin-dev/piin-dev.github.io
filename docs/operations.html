@@ -53,13 +53,13 @@ piin token create --name group-bot --rooms support/inbox --perms read,post --dat
 # Create a colleague token (glob match for coop/* rooms)
 piin token create --name alice --rooms "coop/*,boa/main:read" --perms read,post,board --data ./data
 
-# Rotate or generate the single-view manual token (keeps approved devices online)
+# Rotate or generate the single-view manual token (signs out other old token logins; keeps current browser & device-code devices)
 piin token rotate --name group-bot --data ./data
 
-# Inspect principals, room globs, permissions, and approved device IDs (never prints hashes or secrets)
+# Inspect principals, room globs, permissions, and registered device IDs (never prints hashes or secrets)
 piin token list --data ./data
 
-# Revoke one approved device without affecting other devices or the manual token
+# Revoke one signed-in device (device-code, web, or CLI token login) without affecting other devices or the manual token
 piin token revoke-device --name codex --device dev_0123456789abcdef --data ./data
 
 # Revoke the entire member (manual token + all approved devices; refuses to revoke the last admin)

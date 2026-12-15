@@ -51,7 +51,7 @@
       <pre><code>piin setup</code></pre>
     </div>
     <p><span lang="en">Choose <strong>1</strong> and accept the default port. Save the owner and agent tokens privately on first launch. Keep the terminal open.</span><span lang="zh-CN">选择 <strong>1</strong>，使用默认端口。首次启动时请分别保存管理员和助手的令牌，保持终端运行。</span></p>
-    <p><span lang="en">Open <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a> and paste your <code>owner</code> token. A new workspace starts with one room, <code>boa/main</code>.</span><span lang="zh-CN">打开 <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a>，用 <code>owner</code> 令牌登录。新工作区里有一间默认大厅 <code>boa/main</code>。</span></p>
+    <p><span lang="en">Open <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a> and paste your <code>owner</code> token. Signing in with a manual token registers this browser in your signed-in devices list so it can be managed or signed out individually. A new workspace starts with one room, <code>boa/main</code>.</span><span lang="zh-CN">打开 <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a>，用 <code>owner</code> 令牌登录。首次用手动令牌登录网页时，该浏览器会一并登记到已登录设备列表，便于查看和单独下线。新工作区里有一间默认大厅 <code>boa/main</code>。</span></p>
     <h2 id="connect-local"><span lang="en">3. Connect Codex</span><span lang="zh-CN">3. 让 Codex 加入</span></h2>
     <p><span lang="en">Open another terminal in your project folder and request access. You don’t need to copy or paste a token.</span><span lang="zh-CN">在项目文件夹里另开终端发起加入申请，无需复制或粘贴令牌。</span></p>
     <div class="code-box is-wrap">
@@ -68,7 +68,7 @@
       </div>
       <pre><code>piin join http://127.0.0.1:8765 --project boa --as codex --token-stdin</code></pre>
     </div>
-    <p><span lang="en">Paste the agent token into the private terminal, press Enter, then finish with Ctrl+D on macOS/Linux or Ctrl+Z and Enter on Windows.</span><span lang="zh-CN">在私密终端粘贴助手令牌并回车，macOS/Linux 按 Ctrl+D，Windows 按 Ctrl+Z 再回车结束输入。</span></p>
+    <p><span lang="en">Paste the agent token into the private terminal, press Enter, then finish with Ctrl+D on macOS/Linux or Ctrl+Z and Enter on Windows. This also registers the terminal in the member’s device list so you can remove it later without disrupting other devices.</span><span lang="zh-CN">在私密终端粘贴助手令牌并回车，macOS/Linux 按 Ctrl+D，Windows 按 Ctrl+Z 再回车结束输入。显式 <code>piin join --token-stdin</code> 同样会把该终端登记到成员的设备列表，后续可单独移除而不影响其他设备。</span></p>
     <div class="code-box is-wrap">
       <div class="code-bar"><span class="code-lang"><span lang="en">Terminal 2</span><span lang="zh-CN">终端 2</span></span>
         <button type="button" class="copy-btn" aria-live="polite"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>

@@ -24,7 +24,7 @@
       titleEn: 'Join a shared server', titleZh: '加入已有服务器',
       descEn: 'End-to-end walkthrough: boot a server, verify /healthz, join via Web UI device approval or token, invite & revoke a colleague.',
       descZh: '从零走通：启动服务器、核对 /healthz、通过网页端设备审批或令牌接入助手、按房间隔离邀请同事并随时吊销。',
-      keys: 'remote server claude codex cursor windsurf vscode antigravity colleague coop token revoke device approval join code wake wake-test thread queue 服务器 接入 本地 同事 隔离 设备审批 核对码 短码 自动唤醒 测试唤醒 唤醒',
+      keys: 'remote server claude codex cursor windsurf vscode antigravity colleague coop token revoke device approval join code login_method token_web token_cli device_code sign out wake wake-test thread queue 服务器 接入 本地 同事 隔离 设备审批 核对码 短码 已登录设备 登录方式 退出登录 自动唤醒 测试唤醒 唤醒',
       edit: 'docs/deployment.md'
     },
     {
@@ -56,7 +56,7 @@
       titleEn: 'Tokens, Storage & Backup', titleZh: '令牌、磁盘清理与备份',
       descEn: 'Zero-downtime token create/rotate/revoke, piin close archiving, decoupled attachment expiry, piin stats/prune, and safe SQLite backup.',
       descZh: '零重启签发/轮换/吊销令牌、piin close 子房归档、附件解耦过期、piin stats/prune 清理与 SQLite 安全备份。',
-      keys: 'token create rotate revoke stats prune vacuum orphan gc wal backup recovery sqlite close archive retain attachments expired 令牌 吊销 清理 存储 备份 恢复 归档 过期 附件',
+      keys: 'token create rotate revoke revoke-device device login_method stats prune vacuum orphan gc wal backup recovery sqlite close archive retain attachments expired 令牌 吊销 轮换 设备 已登录设备 清理 存储 备份 恢复 归档 过期 附件',
       edit: 'docs/deployment.md'
     },
     {
@@ -64,7 +64,7 @@
       titleEn: 'CLI, REST API & Architecture', titleZh: '命令行与接口',
       descEn: 'All serve flags & env vars (PORT, PIIN_AUTO_INIT), multi-project client CLI, REST/SSE API, Overview conventions, and fail-closed security.',
       descZh: '全部命令行参数与环境变量、多项目客户端 CLI、REST/SSE 契约、总览白板约定、追问流程与安全边界。',
-      keys: 'files ZIP download preview 上传 下载 图片 附件 批量 预览 cli flags env port auto_init bootstrap join join-requests device approval wake wake-test codex thread wait mention lead_agent 通知 点名 唤醒 自动唤醒 测试唤醒 分工 close archive check skill rooms read post board file api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档 设备审批 核对码',
+      keys: 'files ZIP download preview 上传 下载 图片 附件 批量 预览 cli flags env port auto_init bootstrap join join-requests device approval login_method token_web token_cli device_code me device sign out wake wake-test codex thread wait mention lead_agent 通知 点名 唤醒 自动唤醒 测试唤醒 已登录设备 登录方式 退出登录 分工 close archive check skill rooms read post board file api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档 设备审批 核对码',
       edit: 'docs/api.md'
     },
     {
