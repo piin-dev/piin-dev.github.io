@@ -357,6 +357,8 @@
   ]);
 
   let nextMsgId = 10;
+  // Keep the original request separate from edits and out of serialized messages.
+  const postedRequests = new WeakMap();
   const messages = [
     {
       id: 1, room: 'piik/main', author: 'claude', author_role: 'agent', kind: 'chat',
@@ -945,43 +947,59 @@
             messages: list,
             has_more: hasMore,
             board_changed: true,
-            can_post: !r.archived_at,
+            can_post: !r.archived_at && canPostRoom(auth.principal, rName),
             can_board: !r.archived_at,
             members
           });
         }
         if (method === 'POST') {
-          if (r.archived_at) return jsonRes({ error: 'room is archived' }, 409);
+          if (!canPostRoom(auth.principal, rName)) return jsonRes({ error: 'forbidden' }, 403);
           const body = JSON.parse(init.body || '{}');
-          const atts = (body.file_ids || []).map(id => fileMetas.get(id)).filter(Boolean);
-          const text = String(body.body || '');
+          const key = body.client_msg_id || '';
+          const text = String(body.body || '').trim();
+          const kind = String(body.kind || '').trim().toLowerCase() || 'chat';
+          const files = [...new Set((body.file_ids || []).map(id => id.trim()).filter(Boolean))];
+          if (!text && !files.length) return jsonRes({ error: 'message body or file_ids required' }, 400);
+          if (key && !/^[a-zA-Z0-9_-]{1,64}$/.test(key)) return jsonRes({ error: 'invalid client_msg_id' }, 400);
+          const payload = JSON.stringify([text, kind, files, body.resolves_id || 0]);
+          if (key) {
+            const prior = messages.find(m => m.room === rName && m.author === auth.name && m.client_msg_id === key);
+            if (prior) return postedRequests.get(prior) === payload
+              ? jsonRes(prior, 201) : jsonRes({ error: 'client_msg_id already used for a different post' }, 409);
+          }
+          if (r.archived_at) return jsonRes({ error: 'room is archived' }, 409);
+          const target = body.resolves_id && messages.find(m => m.id === body.resolves_id && m.room === rName);
+          if (body.resolves_id && (!target || target.kind !== 'ask_human' || target.resolved_at)) {
+            return jsonRes({ error: 'question is not open in this room' }, 400);
+          }
+          const atts = files.map(id => fileMetas.get(id));
+          if (atts.some(a => !a || a.room !== rName)) return jsonRes({ error: 'attachment unavailable' }, 400);
           const mentions = extractMentions(text, rName);
           const members = demoTokens.filter(t => canRoom(t, rName)).map(t => t.name);
           const unknown = mentions.filter(h => h !== 'all' && !members.includes(h));
           const msg = {
             id: nextMsgId++,
             room: rName,
-            author: 'owner',
-            author_role: 'human',
-            kind: body.kind || 'chat',
+            client_msg_id: key || undefined,
+            author: auth.name,
+            author_role: auth.principal.role,
+            kind,
             body: text,
             mentions,
             delivery_hint: unknown.length ? `unknown or non-member mention: ${unknown.map(x => '@' + x).join(', ')} (not woken)` : (!mentions.length && !r.lead_agent ? 'no @mention and no default responder' : undefined),
             attachments: atts.length ? atts : undefined,
             created_at: nowIso(0)
           };
+          if (key) postedRequests.set(msg, payload);
           messages.push(msg);
-          if (body.resolves_id) {
-            const target = messages.find(m => m.id === Number(body.resolves_id) && m.room === rName);
-            if (target && !target.resolved_at) {
-              target.resolved_at = nowIso(0);
-              target.resolved_by = 'owner';
-              emitSSE({ type: 'resolved', message: target });
-            }
-          }
           emitSSE({ type: 'message', message: msg });
-          const replyAuthor = mentions.find(n => n !== 'owner' && members.includes(n)) ||
-            (mentions.includes('all') ? members.find(n => n !== 'owner') : (!mentions.length && r.lead_agent));
+          if (target) {
+            target.resolved_at = nowIso(0);
+            target.resolved_by = auth.name;
+            emitSSE({ type: 'resolved', message: target });
+          }
+          const replyAuthor = mentions.find(n => n !== auth.name && members.includes(n)) ||
+            (mentions.includes('all') ? members.find(n => n !== auth.name) : (!mentions.length && r.lead_agent));
           if (replyAuthor && !unknown.length) {
             const replyBody = body.resolves_id
               ? sample('Thanks. I’ll use your answer for the next step.', '收到，我会按你的回复继续。')
@@ -1030,7 +1048,7 @@
         }
         fileBlobs.set(id, blob);
         const meta = {
-          id, room: rName, uploader: 'owner', filename, mime_type: mime,
+          id, room: rName, uploader: auth.name, filename, mime_type: mime,
           size_bytes: blob.size || 0, is_image: /^image\/(png|jpeg|gif|webp)$/i.test(mime), created_at: nowIso(0)
         };
         fileMetas.set(id, meta);

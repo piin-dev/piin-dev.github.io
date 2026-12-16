@@ -85,7 +85,8 @@ export const state = {
   editingDraftText: '',
   editingDraftKind: '',
   roomLoading: false,
-  sending: false,
+  outbox: new Map(), // client_msg_id -> send, separate from the editable draft
+  get sending() { return [...this.outbox.values()].some(s => s.status !== 'failed'); },
   drafts: new Map(), // room -> { text, replyPrefix, pendingFiles, resolving, kind }
   collapsedGroups: loadCollapsedGroups(),
   mentionOpen: false,
@@ -261,7 +262,7 @@ export function fetchThumb(fileId) {
     const url = URL.createObjectURL(blob);
     return { url, blob };
   })().catch(err => {
-    state.thumbCache.delete(fileId);
+    if (state.thumbCache.get(fileId) === p) state.thumbCache.delete(fileId);
     throw err;
   });
   state.thumbCache.set(fileId, p);
