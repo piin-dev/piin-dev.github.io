@@ -1,1 +1,1 @@
-window.__PIIN_RELEASE__ = {"version":"0.12.0","tag":"v0.12.0"};
+window.__PIIN_RELEASE__ = {"version":"0.13.0","tag":"v0.13.0"};
