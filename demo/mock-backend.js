@@ -685,7 +685,14 @@
     const last = rms[rms.length - 1];
     const open = rms.filter(m => m.kind === 'ask_human' && !m.resolved_at).length;
     const cursor = demoCursors.get(r.name) || 0;
-    const unread = r.archived_at ? 0 : rms.filter(m => m.id > cursor && m.author !== 'owner').length;
+    const unreadMsgs = r.archived_at ? [] : rms.filter(m => m.id > cursor && m.author !== 'owner');
+    const unread = unreadMsgs.length;
+    const unreadMentions = unreadMsgs.filter(m =>
+      Array.isArray(m.mentions) && m.mentions.some(h => {
+        const low = String(h || '').toLowerCase();
+        return low === 'owner' || low === 'all';
+      })
+    ).length;
     const activeAgents = r.archived_at ? [] : presence
       .filter(p => p.role === 'agent' && canRoom(p, r.name));
     return {
@@ -697,6 +704,7 @@
       last_message_id: last ? last.id : 0,
       last_message_at: last ? last.created_at : r.board_updated_at,
       unread_count: unread,
+      unread_mentions: unreadMentions,
       open_questions: open
     };
   }
