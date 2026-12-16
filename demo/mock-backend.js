@@ -724,16 +724,17 @@
       const q = String(u.searchParams.get('q') || '').trim().toLowerCase();
       const roomFilter = String(u.searchParams.get('room') || '').trim().toLowerCase();
       const kindFilter = String(u.searchParams.get('kind') || '').trim().toLowerCase();
-      const limit = Math.max(1, Math.min(50, Number(u.searchParams.get('limit') || 20)));
-      const hits = messages
-        .filter(m => {
-          if (roomFilter && m.room !== roomFilter) return false;
-          if (kindFilter && m.kind !== kindFilter) return false;
-          return !q || m.body.toLowerCase().includes(q) || m.author.toLowerCase().includes(q) || m.room.toLowerCase().includes(q);
-        })
-        .slice(-limit)
-        .reverse();
-      return jsonRes({ query: q, messages: hits });
+      const limit = Math.min(100, Number(u.searchParams.get('limit') || 20));
+      const before = Number(u.searchParams.get('before_id') || 0);
+      if (!q || !Number.isInteger(limit) || limit < 1 ||
+          (u.searchParams.has('before_id') && (!Number.isSafeInteger(before) || before <= 0))) {
+        return jsonRes({ error: 'Invalid search parameters' }, 400);
+      }
+      const hits = messages.filter(m =>
+        (!roomFilter || m.room === roomFilter) && (!kindFilter || m.kind === kindFilter) &&
+        (!before || m.id < before) && m.body.toLowerCase().includes(q)
+      ).sort((a, b) => b.id - a.id);
+      return jsonRes({ query: q, messages: hits.slice(0, limit), has_more: hits.length > limit });
     }
 
     if (p === '/api/overview' && method === 'GET') {
@@ -796,7 +797,8 @@
         if (!r) return jsonRes({ error: 'room not found' }, 404);
         const body = JSON.parse(init.body || '{}');
         const maxId = messages.filter(m => m.room === rName).reduce((acc, m) => Math.max(acc, m.id), 0);
-        const next = Math.min(Math.max(demoCursors.get(rName) || 0, Number(body.last_read_id || 0)), maxId);
+        const target = Number(body.last_read_id || 0) || (body.board_rev > 0 ? 0 : maxId);
+        const next = Math.max(demoCursors.get(rName) || 0, Math.min(target, maxId));
         demoCursors.set(rName, next);
         return jsonRes({ ok: true, room: rName, last_read_id: next });
       }
