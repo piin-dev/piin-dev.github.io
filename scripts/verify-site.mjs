@@ -596,39 +596,138 @@ try {
   }
   console.log('DESIGN HANDBOOK MATRIX DONE');
 
-  // 6. Demo live mention boundary check (64-char valid handle vs 65-char overlong handle vs code-fenced @codex)
+  // 6. Demo live checks: 64-char vs 65-char @mention, backtick refs/commands, inline image placement & edit, and 320px wide table scroll
   await browser.goto(`${baseUrl}/demo/?lang=en&theme=light#room/piik/main`, { name: '1280x860', w: 1280, h: 860, mobile: false }, 'light', 700);
-  const mentionCheck = await browser.evalJS(`(async () => {
+  const demoFeatureCheck = await browser.evalJS(`(async () => {
+    const auth = { 'Authorization': 'Bearer ' + localStorage.getItem('piin_bearer_token') };
     const h64 = 'a' + 'b'.repeat(63);
     const h65 = 'c' + 'd'.repeat(64);
     const res = await fetch('/api/rooms/piik/main/messages', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('piin_bearer_token') },
-      body: JSON.stringify({ kind: 'chat', body: 'Check @' + h64 + ' and @' + h65 + ' and \`@codex\`' }),
+      headers: { 'Content-Type': 'application/json', ...auth },
+      body: JSON.stringify({
+        kind: 'chat',
+        body: 'Check @' + h64 + ' and @' + h65 + ' and \`@codex\` and \`#1\` and \`piin post @codex\`',
+      }),
     });
     const posted = await res.json();
-    await new Promise(r => setTimeout(r, 150));
+    await new Promise(r => setTimeout(r, 180));
     const msgEl = document.querySelector('[data-msg-id="' + posted.id + '"]');
-    const pills = [...(msgEl?.querySelectorAll('.mention') || [])].map(s => s.textContent);
+    const activePills = [...(msgEl?.querySelectorAll('.mention:not(.reference)') || [])].map(s => s.textContent);
+    const quietRefPills = [...(msgEl?.querySelectorAll('.mention.reference') || [])].map(s => s.textContent);
+    const refBtns = [...(msgEl?.querySelectorAll('button.msg-ref') || [])].map(b => b.textContent);
+    const literalCodes = [...(msgEl?.querySelectorAll('code') || [])].map(c => c.textContent);
+
+    // Inline image upload (1x1 valid PNG) + interleaved text message + edit redraw
+    const pngBytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII='), c => c.charCodeAt(0));
+    const fd = new FormData();
+    fd.append('file', new Blob([pngBytes], { type: 'image/png' }), 'inline-shot.png');
+    const upRes = await fetch('/api/rooms/piik/main/files', { method: 'POST', headers: auth, body: fd });
+    const upMeta = await upRes.json();
+
+    // SVG upload should NOT get is_image=true
+    const fdSvg = new FormData();
+    fdSvg.append('file', new Blob(['<svg xmlns="http://www.w3.org/2000/svg"></svg>'], { type: 'image/svg+xml' }), 'vector.svg');
+    const upSvg = await (await fetch('/api/rooms/piik/main/files', { method: 'POST', headers: auth, body: fdSvg })).json();
+
+    const mixedRes = await fetch('/api/rooms/piik/main/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...auth },
+      body: JSON.stringify({
+        kind: 'chat',
+        file_ids: [upMeta.id],
+        body: 'Paragraph before image.\\n\\n![image](attachment:1)\\n\\nParagraph after image.',
+      }),
+    });
+    const mixed = await mixedRes.json();
+    await new Promise(r => setTimeout(r, 260));
+    const mixedEl = document.querySelector('[data-msg-id="' + mixed.id + '"]');
+    const mdEl = mixedEl?.querySelector('.md');
+    const inlineImgLoaded = Boolean(mdEl?.querySelector('img[data-auth-img="' + upMeta.id + '"]'));
+    const galleryDupCount = mixedEl?.querySelectorAll('.att-grid img[data-auth-img="' + upMeta.id + '"]').length || 0;
+    const paraTexts = [...(mdEl?.querySelectorAll('p') || [])].map(p => p.textContent.trim());
+
+    // Edit mixed message to remove marker -> image returns to gallery cleanly
+    await fetch('/api/messages/' + mixed.id, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...auth },
+      body: JSON.stringify({ body: 'Updated without inline marker.' }),
+    });
+    await new Promise(r => setTimeout(r, 180));
+    const editedEl = document.querySelector('[data-msg-id="' + mixed.id + '"]');
+    const inlineAfterEdit = Boolean(editedEl?.querySelector('.md img'));
+    const galleryAfterEdit = editedEl?.querySelectorAll('.att-grid img[data-auth-img="' + upMeta.id + '"]').length || 0;
+
+    // Restore inline marker for screenshot
+    await fetch('/api/messages/' + mixed.id, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...auth },
+      body: JSON.stringify({ body: 'Paragraph before image.\\n\\n![image](attachment:1)\\n\\nParagraph after image.' }),
+    });
+    await new Promise(r => setTimeout(r, 200));
+
     return {
-      h64Len: h64.length,
-      h65Len: h65.length,
       mentions: posted.mentions,
-      deliveryHint: posted.delivery_hint || '',
-      pills,
-      hasH64Pill: pills.includes('@' + h64),
-      hasH65OrPrefixPill: pills.some(p => p.startsWith('@c')),
-      hasCodeMentionPill: pills.includes('@codex'),
+      activePills,
+      quietRefPills,
+      refBtns,
+      literalCodes,
+      upIsImage: upMeta.is_image,
+      svgIsImage: upSvg.is_image,
+      inlineImgLoaded,
+      galleryDupCount,
+      paraTexts,
+      inlineAfterEdit,
+      galleryAfterEdit,
     };
   })()`);
-  console.log('DEMO MENTION CHECK:', JSON.stringify(mentionCheck));
-  if (browser.errors.length) noteIssue(`DEMO mention errors: ${browser.errors.join(' | ')}`);
-  if (!mentionCheck.mentions?.includes('a' + 'b'.repeat(63))) noteIssue('DEMO mock-backend failed to extract 64-char @mention');
-  if (mentionCheck.mentions?.some(m => m.startsWith('c'))) noteIssue('DEMO mock-backend truncated 65-char @mention instead of rejecting it');
-  if (mentionCheck.mentions?.includes('codex')) noteIssue('DEMO mock-backend extracted @codex inside inline code');
-  if (!mentionCheck.hasH64Pill || mentionCheck.hasH65OrPrefixPill || mentionCheck.hasCodeMentionPill) {
-    noteIssue(`DEMO markdown mention rendering mismatch: ${JSON.stringify(mentionCheck.pills)}`);
+  console.log('DEMO FEATURES CHECK:', JSON.stringify(demoFeatureCheck));
+  if (browser.errors.length) noteIssue(`DEMO feature errors: ${browser.errors.join(' | ')}`);
+  if (!demoFeatureCheck.mentions?.includes('a' + 'b'.repeat(63))) noteIssue('DEMO mock-backend failed to extract 64-char @mention');
+  if (demoFeatureCheck.mentions?.some(m => m.startsWith('c'))) noteIssue('DEMO mock-backend truncated 65-char @mention instead of rejecting it');
+  if (demoFeatureCheck.mentions?.includes('codex')) noteIssue('DEMO mock-backend extracted @codex inside inline code');
+  if (!demoFeatureCheck.activePills.includes('@' + 'a' + 'b'.repeat(63)) || demoFeatureCheck.activePills.some(p => p.startsWith('@c'))) {
+    noteIssue(`DEMO active mention pills mismatch: ${JSON.stringify(demoFeatureCheck.activePills)}`);
   }
+  if (!demoFeatureCheck.quietRefPills.includes('@codex')) noteIssue(`DEMO quiet backtick @codex ref missing: ${JSON.stringify(demoFeatureCheck.quietRefPills)}`);
+  if (!demoFeatureCheck.refBtns.includes('#1')) noteIssue(`DEMO backtick #1 jump ref missing: ${JSON.stringify(demoFeatureCheck.refBtns)}`);
+  if (!demoFeatureCheck.literalCodes.includes('piin post @codex')) noteIssue(`DEMO command code not preserved literally: ${JSON.stringify(demoFeatureCheck.literalCodes)}`);
+  if (!demoFeatureCheck.upIsImage || demoFeatureCheck.svgIsImage !== false) noteIssue(`DEMO upload is_image check failed: png=${demoFeatureCheck.upIsImage} svg=${demoFeatureCheck.svgIsImage}`);
+  if (!demoFeatureCheck.inlineImgLoaded || demoFeatureCheck.galleryDupCount !== 0) noteIssue(`DEMO inline image render failed: loaded=${demoFeatureCheck.inlineImgLoaded} dup=${demoFeatureCheck.galleryDupCount}`);
+  if (demoFeatureCheck.inlineAfterEdit !== false || demoFeatureCheck.galleryAfterEdit !== 1) noteIssue(`DEMO edit marker removal failed: inline=${demoFeatureCheck.inlineAfterEdit} gallery=${demoFeatureCheck.galleryAfterEdit}`);
+  if (shotsDir) await browser.shot(path.join(shotsDir, 'demo_inline_desktop.png'));
+
+  // 7. Mobile 320px wide Markdown table containment check in /demo/
+  await browser.goto(`${baseUrl}/demo/?lang=zh-CN&theme=dark#room/piik/main`, { name: '320x568', w: 320, h: 568, mobile: true }, 'dark', 700);
+  const mobileTableCheck = await browser.evalJS(`(async () => {
+    const auth = { 'Authorization': 'Bearer ' + localStorage.getItem('piin_bearer_token') };
+    const tableMd = [
+      '| Column One | Column Two | Column Three | Column Four | Column Five | Column Six |',
+      '| --- | --- | --- | --- | --- | --- |',
+      '| very_long_token_alpha | very_long_token_beta | very_long_token_gamma | very_long_token_delta | very_long_token_epsilon | very_long_token_zeta |',
+    ].join('\\n');
+    const res = await fetch('/api/rooms/piik/main/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...auth },
+      body: JSON.stringify({ kind: 'chat', body: tableMd }),
+    });
+    const posted = await res.json();
+    await new Promise(r => setTimeout(r, 200));
+    const msgEl = document.querySelector('[data-msg-id="' + posted.id + '"]');
+    msgEl?.scrollIntoView();
+    const wrap = msgEl?.querySelector('.md-table-wrap, .table-wrap') || msgEl?.querySelector('table')?.parentElement;
+    return {
+      pageOverflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      hasTable: Boolean(msgEl?.querySelector('table')),
+      wrapScrollable: Boolean(wrap && wrap.scrollWidth > wrap.clientWidth),
+    };
+  })()`);
+  console.log('DEMO 320PX TABLE CHECK:', JSON.stringify(mobileTableCheck));
+  if (browser.errors.length) noteIssue(`DEMO 320px table errors: ${browser.errors.join(' | ')}`);
+  if (mobileTableCheck.pageOverflowX > 0 || !mobileTableCheck.hasTable || !mobileTableCheck.wrapScrollable) {
+    noteIssue(`DEMO 320px wide table containment failed: ${JSON.stringify(mobileTableCheck)}`);
+  }
+  if (shotsDir) await browser.shot(path.join(shotsDir, 'demo_table_320.png'));
 
   // Check 404s
   if (missing404.length) noteIssue(`HTTP 404 requests: ${[...new Set(missing404)].join(', ')}`);

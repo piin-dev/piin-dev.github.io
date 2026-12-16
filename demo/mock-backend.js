@@ -839,7 +839,7 @@
         fileBlobs.set(id, blob);
         const meta = {
           id, room: rName, uploader: 'owner', filename, mime_type: mime,
-          size_bytes: blob.size || 0, is_image: mime.startsWith('image/'), created_at: nowIso(0)
+          size_bytes: blob.size || 0, is_image: /^image\/(png|jpeg|gif|webp)$/i.test(mime), created_at: nowIso(0)
         };
         fileMetas.set(id, meta);
         return jsonRes(meta, 201);
