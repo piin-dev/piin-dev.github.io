@@ -110,6 +110,7 @@
         while (i + n < text.length && text[i + n] === '`') n++;
         let close = -1;
         for (let j = i + n; j < text.length; ) {
+          if (text[j] === '\n') break;
           if (text[j] === '`') {
             let m = 0;
             while (j + m < text.length && text[j + m] === '`') m++;
