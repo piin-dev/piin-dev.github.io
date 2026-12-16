@@ -171,9 +171,25 @@
     return out.replace(/(^|[\s([{"'<：，。；、（「『【《])https?:\/\/[^\s<>"'\u3000-\u303F\uFF00-\uFFEF\u4E00-\u9FFF]+/gi, '$1 ');
   }
 
-  function extractMentions(body) {
+  function extractMentions(body, roomName = '') {
     const s = stripUrlsForMentions(stripCodeForMentions(body));
     const allow = (k) => k === 'start' || k === 'sep' || k === 'mention' || k === 'msg-ref' || k === 'slash-after-ref';
+    const known = roomName
+      ? new Set(demoTokens.filter(t => canRoom(t, roomName)).map(t => t.name.toLowerCase()))
+      : null;
+    const valid = (h) => h.length >= 1 && h.length <= 64 && /^[a-z0-9][a-z0-9._-]{0,63}$/.test(h);
+    const resolveDotHandle = (raw) => {
+      const fullLower = raw.toLowerCase();
+      if (known && valid(fullLower) && known.has(fullLower)) return { h: fullLower, trail: '' };
+      let end = fullLower.length;
+      while (end > 0 && fullLower[end - 1] === '.') {
+        end--;
+        const cand = fullLower.slice(0, end);
+        if (known && valid(cand) && known.has(cand)) return { h: cand, trail: raw.slice(end) };
+      }
+      const h = fullLower.slice(0, end);
+      return valid(h) ? { h, trail: raw.slice(end) } : null;
+    };
     const out = [];
     const seen = new Set();
     let prev = 'start';
@@ -203,15 +219,13 @@
         const raw = s.slice(i + 1, j);
         const isScopedPkg = raw.length > 0 && s[j] === '/' && j + 1 < s.length && /[a-zA-Z0-9._-]/.test(s[j + 1]);
         if (allow(prev) && raw.length > 0 && !isScopedPkg) {
-          const clean = raw.replace(/\.+$/, '');
-          const trail = raw.slice(clean.length);
-          const h = clean.toLowerCase();
-          if (clean.length >= 1 && clean.length <= 64 && /^[a-z0-9][a-z0-9._-]{0,63}$/.test(h)) {
-            if (!seen.has(h)) {
-              seen.add(h);
-              out.push(h);
+          const resolved = resolveDotHandle(raw);
+          if (resolved) {
+            if (!seen.has(resolved.h)) {
+              seen.add(resolved.h);
+              out.push(resolved.h);
             }
-            prev = trail ? 'sep' : 'mention';
+            prev = resolved.trail ? 'sep' : 'mention';
             i = j;
             continue;
           }
@@ -933,7 +947,7 @@
           const body = JSON.parse(init.body || '{}');
           const atts = (body.file_ids || []).map(id => fileMetas.get(id)).filter(Boolean);
           const text = String(body.body || '');
-          const mentions = extractMentions(text);
+          const mentions = extractMentions(text, rName);
           const members = demoTokens.filter(t => canRoom(t, rName)).map(t => t.name);
           const unknown = mentions.filter(h => h !== 'all' && !members.includes(h));
           const msg = {
@@ -1104,7 +1118,7 @@
         const body = JSON.parse(init.body || '{}');
         if (body.body !== undefined) {
           messages[idx].body = String(body.body).trim();
-          messages[idx].mentions = extractMentions(messages[idx].body);
+          messages[idx].mentions = extractMentions(messages[idx].body, messages[idx].room);
         }
         if (body.kind) messages[idx].kind = body.kind;
         messages[idx].edited_at = nowIso(0);
