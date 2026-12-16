@@ -65,25 +65,42 @@
   </g>
 </svg>`;
 
+  function parseQuotePrefix(line) {
+    let depth = 0;
+    let rest = line;
+    while (true) {
+      const m = rest.match(/^ {0,3}>\s?/);
+      if (!m) break;
+      depth++;
+      rest = rest.slice(m[0].length);
+    }
+    return { depth, rest };
+  }
+
   function stripCodeForMentions(body) {
     const lines = String(body || '').replace(/\r\n/g, '\n').split('\n');
     const kept = [];
     for (let i = 0; i < lines.length; i++) {
-      const unquoted = lines[i].replace(/^(?: {0,3}>\s?)+/, '');
-      const fm = unquoted.match(/^([ \t]*)(`{3,}|~{3,})([^\n]*)$/);
+      const { depth, rest } = parseQuotePrefix(lines[i]);
+      const fm = rest.match(/^([ \t]*)(`{3,}|~{3,})([^\n]*)$/);
       if (fm && !(fm[2][0] === '`' && fm[3].includes('`'))) {
         const ch = fm[2][0];
         const len = fm[2].length;
         i++;
         while (i < lines.length) {
-          const b = lines[i].replace(/^(?: {0,3}>\s?)+/, '').trim();
-          if (b.length >= len && [...b].every(c => c === ch)) break;
+          const cur = parseQuotePrefix(lines[i]);
+          if (cur.depth < depth) {
+            i--;
+            break;
+          }
+          const b = cur.rest.trim();
+          if (cur.depth === depth && b.length >= len && [...b].every(c => c === ch)) break;
           i++;
         }
         kept.push(' ');
         continue;
       }
-      kept.push(unquoted);
+      kept.push(rest);
     }
     const text = kept.join('\n');
     let out = '';
