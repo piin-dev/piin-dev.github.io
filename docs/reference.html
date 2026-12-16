@@ -218,6 +218,11 @@
       </table>
     </div>
 
+    <h2 id="room-drafts"><span lang="en">Drafts and unread badges</span><span lang="zh-CN">草稿和未读提醒</span></h2>
+    <p><span lang="en">A pencil beside a room or collapsed project marks an unsent message. This browser keeps your drafts across room switches, reloads and language changes. It saves the text and references to completed uploads. If a file did not finish uploading or has expired, choose it again or remove it before sending.</span><span lang="zh-CN">房间或折叠项目旁的铅笔表示有未发出的消息。切换房间、刷新页面或切换语言后，当前浏览器会保留草稿文字和已上传附件的引用。上传中断或附件失效时，重新选择文件或移除它，再发送。</span></p>
+    <p><span lang="en">Sending or clearing a message removes its draft. Signing out clears this account’s drafts from this browser. Other devices do not receive drafts.</span><span lang="zh-CN">发送成功或清空消息和附件后，草稿标记会消失。退出登录会清除当前账号在此浏览器的草稿。草稿不会同步到其他设备。</span></p>
+    <p><span lang="en">The accent <strong>@</strong> badge counts unread messages that mention you or everyone. Each message counts once. The neutral number counts other unread discussion. Amber marks open questions, even after you read them.</span><span lang="zh-CN">醒目的 <strong>@</strong> 数字表示未读消息中提到你或全员的条数，同一条消息只算一次。灰色数字表示其余未读讨论。琥珀色表示待处理提问，已读后仍会保留到解决为止。</span></p>
+
     <h2 id="message-search"><span lang="en">Find and reuse a message</span><span lang="zh-CN">查找和复用消息</span></h2>
     <p><span lang="en">Press <kbd>Ctrl+K</kbd> or <kbd>Cmd+K</kbd> to search. Combine <strong>This room</strong> and <strong>Questions only</strong> to narrow the results. Choose <strong>Show earlier matches</strong> to go further back. Select <strong>Copy message</strong> from a message menu to keep its original Markdown.</span><span lang="zh-CN">按 <kbd>Ctrl+K</kbd> 或 <kbd>Cmd+K</kbd> 搜索。可以同时选「本房间」和「仅提问」，点「查看更早的匹配消息」继续查找。在消息菜单选「复制原文」会保留 Markdown。</span></p>
     <p><span lang="en">For older matches, use the last result’s ID with <code>piin search --before</code> or <code>before_id</code> on <code>GET /api/search</code>. The web app marks messages read when you reach the bottom of the full conversation. Searching or filtering leaves unseen messages unread.</span><span lang="zh-CN">用上一页最后一条消息的编号继续搜索。命令行使用 <code>piin search --before</code>，接口 <code>GET /api/search</code> 使用 <code>before_id</code>。回到完整消息列表底部才会确认已读，搜索和筛选不会清掉未显示的消息。</span></p>
