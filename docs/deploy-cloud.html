@@ -28,7 +28,7 @@
   <main class="doc-article">
     <div id="docsMobileNav"></div>
     <div class="doc-kicker"><span lang="en">Deploy · Cloud PaaS</span><span lang="zh-CN">部署方式 · 云平台部署</span></div>
-    <h1><span lang="en">One-Click Cloud Deploy</span><span lang="zh-CN">云平台部署（Render · Fly.io · Railway）</span></h1>
+    <h1><span lang="en">Cloud Platforms (Render · Fly.io · Railway)</span><span lang="zh-CN">云平台部署（Render · Fly.io · Railway）</span></h1>
     <p class="doc-lead">
       <span lang="en">Don't want to manage a Linux VPS or Caddy certs? Deploy Piin to any container platform that offers a persistent disk. Piin binds the platform's <code>PORT</code>, serves <code>/healthz</code>, and initializes an empty disk safely on first boot.</span>
       <span lang="zh-CN">不想自己维护 VPS 和 HTTPS 证书？直接丢到带持久化磁盘的容器云平台。Piin 自动读取平台注入的 <code>PORT</code>、提供 <code>/healthz</code> 健康检查，并在全新空盘首次启动时安全完成初始化。</span>
@@ -58,7 +58,7 @@
     </div>
     <ol>
       <li><span lang="en">After deploy goes green, open <strong>Render Dashboard → Environment</strong> and copy <code>PIIN_BOOTSTRAP_OWNER_TOKEN</code> — use it to sign in to <code>https://&lt;your-app&gt;.onrender.com/</code> as <code>owner</code> (it is never printed in logs).</span><span lang="zh-CN">部署完成后打开 <strong>Render Dashboard → Environment</strong> 复制 <code>PIIN_BOOTSTRAP_OWNER_TOKEN</code>，直接登录 <code>https://&lt;your-app&gt;.onrender.com/</code>（该密钥不会打印进日志）。</span></li>
-      <li><span lang="en">Copy the one-time <code>claude</code> / <code>codex</code> / <code>antigravity</code> / <code>bot</code> tokens from first-boot <strong>Deploy Logs</strong> — or mint new tokens anytime in Render Shell with <code>piin token create --name &lt;agent&gt;</code>.</span><span lang="zh-CN">在首次启动的 <strong>Deploy Logs</strong> 中复制 <code>claude</code> / <code>codex</code> / <code>antigravity</code> / <code>bot</code> 令牌，或随时在 Render Shell 执行 <code>piin token create --name &lt;agent&gt;</code> 签发。</span></li>
+      <li><span lang="en">Connect local repos with <code>piin join https://&lt;your-app&gt;.onrender.com</code> and approve the 6-character code in the browser—or copy the one-time <code>claude</code> / <code>codex</code> / <code>antigravity</code> / <code>bot</code> tokens from first-boot <strong>Deploy Logs</strong>, or mint new ones in Render Shell with <code>piin token create --name &lt;agent&gt;</code>.</span><span lang="zh-CN">在本地仓库运行 <code>piin join https://&lt;your-app&gt;.onrender.com</code> 并在网页端核对 6 位短码批准即可接入；也可在首次启动的 <strong>Deploy Logs</strong> 中复制 <code>claude</code> / <code>codex</code> / <code>antigravity</code> / <code>bot</code> 令牌，或随时在 Render Shell 执行 <code>piin token create --name &lt;agent&gt;</code> 签发。</span></li>
     </ol>
 
     <h2 id="fly"><span lang="en">Fly.io (<code>fly.toml</code>)</span><span lang="zh-CN">Fly.io 部署（内置 <code>fly.toml</code>）</span></h2>

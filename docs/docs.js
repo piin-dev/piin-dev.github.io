@@ -22,8 +22,8 @@
     {
       id: 'server-to-local', href: './server-to-local.html', groupEn: 'Start here', groupZh: '快速开始',
       titleEn: 'Join a shared server', titleZh: '加入已有服务器',
-      descEn: 'End-to-end walkthrough: boot a server, verify /healthz, join via Web UI device approval or token, invite & revoke a colleague.',
-      descZh: '从零走通：启动服务器、核对 /healthz、通过网页端设备审批或令牌接入助手、按房间隔离邀请同事并随时吊销。',
+      descEn: 'Connect a local repository to a running server via Web UI device approval or token, configure continuous wake-up, and invite teammates.',
+      descZh: '通过网页端设备审批或令牌将本地仓库接入已有服务器、配置持续唤醒并按房间隔离邀请同事。',
       keys: 'remote server claude codex cursor windsurf vscode antigravity colleague coop token revoke device approval join code login_method token_web token_cli device_code sign out wait exec wake thread queue 服务器 接入 本地 同事 隔离 设备审批 核对码 短码 已登录设备 登录方式 退出登录 持续唤醒 自动唤醒 唤醒',
       edit: 'docs/deployment.md'
     },
@@ -62,8 +62,8 @@
     {
       id: 'reference', href: './reference.html', groupEn: 'Reference', groupZh: '参考与原理',
       titleEn: 'CLI, REST API & Architecture', titleZh: '命令行与接口',
-      descEn: 'All serve flags & env vars (PORT, PIIN_AUTO_INIT), multi-project client CLI, REST/SSE API, Overview conventions, and fail-closed security.',
-      descZh: '全部命令行参数与环境变量、多项目客户端 CLI、REST/SSE 契约、总览白板约定、追问流程与安全边界。',
+      descEn: 'All serve flags & env vars (PORT, PIIN_AUTO_INIT), multi-project client CLI, REST/SSE API, message replies, whiteboards, and security boundaries.',
+      descZh: '全部命令行参数与环境变量、多项目客户端 CLI、REST/SSE 契约、消息回复、自由白板与安全边界。',
       keys: 'reply quote mention follow up resolve 回复 引用 点名 追问 解决 files ZIP download preview 上传 下载 图片 附件 批量 预览 cli flags env port auto_init bootstrap join join-requests device approval login_method token_web token_cli device_code me device sign out wait exec wake codex claude mention lead_agent 通知 点名 唤醒 持续唤醒 自动唤醒 已登录设备 登录方式 退出登录 分工 close archive check skill rooms read post board file api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档 设备审批 核对码',
       edit: 'docs/api.md'
     },
@@ -80,11 +80,13 @@
   const pageId = document.body.dataset.page || 'index';
   const curIdx = Math.max(0, PAGES.findIndex(p => p.id === pageId));
   const curPage = PAGES[curIdx];
+  const darkMedia = matchMedia('(prefers-color-scheme: dark)');
 
   const activeLang = () => (document.documentElement.lang === 'zh-CN' ? 'zh-CN' : 'en');
+  const isZh = () => activeLang() === 'zh-CN';
   const isDarkNow = () => {
     const s = localStorage.getItem(THEME_KEY);
-    return s === 'dark' || (!s && matchMedia('(prefers-color-scheme: dark)').matches);
+    return s === 'dark' || (!s && darkMedia.matches);
   };
 
   // Inject shared SVG sprite
@@ -109,13 +111,13 @@
         <span>Piin</span>
       </a>
       <a href="./" class="docs-badge"><span lang="en">Docs</span><span lang="zh-CN">文档</span></a>
-      <button type="button" class="search-trigger" id="openSearchBtn">
+      <button type="button" class="search-trigger" id="openSearchBtn" aria-label="Search docs">
         <svg class="i i-sm" aria-hidden="true"><use href="#i-search"/></svg>
         <span lang="en">Search docs…</span><span lang="zh-CN">搜索文档…</span>
-        <span class="search-kbd">Ctrl K</span>
+        <span class="search-kbd" aria-hidden="true">Ctrl K</span>
       </button>
     </div>
-    <nav class="nav-links" aria-label="Main navigation">
+    <nav class="nav-links" id="docsTopNav" aria-label="Main navigation">
       <a href="../" class="hide-sm"><span lang="en">Home</span><span lang="zh-CN">首页</span></a>
       <a href="./" class="active hide-sm"><span lang="en">Docs</span><span lang="zh-CN">文档</span></a>
       <a href="../llms.txt" class="hide-sm">llms.txt</a>
@@ -125,7 +127,7 @@
           <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
           <button type="button" data-set-lang="zh-CN" aria-pressed="false">中文</button>
         </div>
-        <button id="themeToggle" type="button" class="icon-btn" aria-label="Toggle light or dark theme">
+        <button id="themeToggle" type="button" class="icon-btn" aria-label="Toggle theme">
           <svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>
         </button>
       </div>
@@ -163,6 +165,11 @@
           <span class="mobile-nav-arrow" aria-hidden="true">↓</span>
         </summary>
         <div class="mobile-nav-body">${sideHTML}</div>
+        <div class="mobile-nav-links">
+          <a href="../"><span lang="en">Home</span><span lang="zh-CN">首页</span></a>
+          <a href="../llms.txt">llms.txt</a>
+          <a href="https://github.com/piin-dev/piin" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
       </details>`;
   }
 
@@ -170,7 +177,7 @@
   const outlineMount = document.getElementById('docsOutline');
   const article = document.querySelector('.doc-article');
   if (outlineMount && article) {
-    const hs = Array.from(article.querySelectorAll('h2[id], h3[id], .step-h[id]'));
+    const hs = Array.from(article.querySelectorAll('h2[id], h3[id]'));
     if (hs.length) {
       outlineMount.innerHTML = `
         <div class="outline-title"><span lang="en">On this page</span><span lang="zh-CN">本页目录</span></div>
@@ -246,14 +253,52 @@
     const s = localStorage.getItem(THEME_KEY);
     if (s === 'light' || s === 'dark') document.documentElement.dataset.theme = s;
     else delete document.documentElement.dataset.theme;
-    if (themeBtn) themeBtn.innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-${isDarkNow() ? 'sun' : 'moon'}"/></svg>`;
+    if (themeBtn) {
+      const night = isDarkNow();
+      themeBtn.innerHTML = `<svg class="i" aria-hidden="true"><use href="#i-${night ? 'sun' : 'moon'}"/></svg>`;
+      const label = night
+        ? (isZh() ? '切换到浅色模式' : 'Switch to light mode')
+        : (isZh() ? '切换到深色模式' : 'Switch to dark mode');
+      themeBtn.setAttribute('aria-label', label);
+      themeBtn.title = label;
+    }
   }
-  syncTheme();
+  darkMedia.addEventListener('change', syncTheme);
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
       localStorage.setItem(THEME_KEY, isDarkNow() ? 'light' : 'dark');
       syncTheme();
     });
+  }
+
+  // Instant Search Dialog (Ctrl+K / /)
+  document.body.insertAdjacentHTML('beforeend', `
+<dialog class="search-dialog" id="docsSearchDialog" aria-label="Search Piin documentation">
+  <div class="search-top">
+    <svg class="i search-ico" aria-hidden="true"><use href="#i-search"/></svg>
+    <input type="text" class="search-input" id="docsSearchInput" autocomplete="off" />
+    <span class="search-kbd" aria-hidden="true">Esc</span>
+  </div>
+  <div class="search-results" id="docsSearchResults" role="listbox"></div>
+</dialog>`);
+  const dlg = document.getElementById('docsSearchDialog');
+  const inp = document.getElementById('docsSearchInput');
+  const res = document.getElementById('docsSearchResults');
+  let searchIdx = 0;
+
+  function syncA11yLabels() {
+    const zh = isZh();
+    const openBtn = document.getElementById('openSearchBtn');
+    if (openBtn) {
+      const lbl = zh ? '搜索文档（Ctrl K）' : 'Search docs (Ctrl K)';
+      openBtn.setAttribute('aria-label', lbl);
+      openBtn.title = lbl;
+    }
+    document.getElementById('docsTopNav')?.setAttribute('aria-label', zh ? '主导航' : 'Main navigation');
+    sideMount?.setAttribute('aria-label', zh ? '文档导航' : 'Docs navigation');
+    outlineMount?.setAttribute('aria-label', zh ? '本页目录' : 'On this page');
+    dlg.setAttribute('aria-label', zh ? '搜索 Piin 文档' : 'Search Piin documentation');
+    syncTheme();
   }
 
   function setLang(l) {
@@ -269,57 +314,81 @@
     document.title = lang === 'en'
       ? `${curPage.titleEn} — Piin Docs`
       : `${curPage.titleZh} — Piin 文档中心`;
+    syncA11yLabels();
   }
   document.querySelectorAll('[data-set-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
   setLang(document.documentElement.lang);
 
-  // Instant Search Dialog (Ctrl+K / /)
-  document.body.insertAdjacentHTML('beforeend', `
-<dialog class="search-dialog" id="docsSearchDialog" aria-label="Search Piin documentation">
-  <div class="search-top">
-    <svg class="i search-ico" aria-hidden="true"><use href="#i-search"/></svg>
-    <input type="text" class="search-input" id="docsSearchInput" autocomplete="off" />
-    <span class="search-kbd">Esc</span>
-  </div>
-  <div class="search-results" id="docsSearchResults"></div>
-</dialog>`);
-  const dlg = document.getElementById('docsSearchDialog');
-  const inp = document.getElementById('docsSearchInput');
-  const res = document.getElementById('docsSearchResults');
+  function syncSearchSelection() {
+    const links = Array.from(res.querySelectorAll('.search-hit'));
+    links.forEach((a, i) => a.setAttribute('aria-selected', String(i === searchIdx)));
+    links[searchIdx]?.scrollIntoView({ block: 'nearest' });
+  }
 
   function renderHits(q) {
-    const zh = activeLang() === 'zh-CN';
+    const zh = isZh();
     const term = q.trim().toLowerCase();
     const hits = PAGES.filter(p => {
       if (!term) return true;
       const hay = `${p.titleEn} ${p.titleZh} ${p.descEn} ${p.descZh} ${p.keys}`.toLowerCase();
       return term.split(/\s+/).every(t => hay.includes(t));
     });
+    searchIdx = 0;
     if (!hits.length) {
       res.innerHTML = `<div class="search-empty">${zh ? '没有找到相关文档' : 'No matching docs found.'}</div>`;
       return;
     }
-    res.innerHTML = hits.map(p => `
-      <a class="search-hit" href="${p.href}">
+    res.innerHTML = hits.map((p, i) => `
+      <a class="search-hit" role="option" aria-selected="${i === 0}" href="${p.href}">
         <span class="search-hit-t">${zh ? p.titleZh : p.titleEn}</span>
         <span class="search-hit-d">${zh ? p.descZh : p.descEn}</span>
       </a>`).join('');
   }
+
+  let searchReturnEl = null;
   function openSearch() {
-    inp.placeholder = activeLang() === 'zh-CN' ? '搜索部署、Docker、Render、Token、CLI…' : 'Search deploy, Docker, Render, tokens, CLI…';
+    searchReturnEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    inp.placeholder = isZh() ? '搜索部署、Docker、Render、Token、CLI…' : 'Search deploy, Docker, Render, tokens, CLI…';
     inp.value = '';
     renderHits('');
     dlg.showModal();
     inp.focus();
   }
+  dlg.addEventListener('close', () => {
+    if (searchReturnEl && searchReturnEl.isConnected) searchReturnEl.focus();
+    searchReturnEl = null;
+  });
   const openBtn = document.getElementById('openSearchBtn');
   if (openBtn) openBtn.addEventListener('click', openSearch);
   inp.addEventListener('input', () => renderHits(inp.value));
+  inp.addEventListener('keydown', e => {
+    const links = res.querySelectorAll('.search-hit');
+    if (!links.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      searchIdx = (searchIdx + 1) % links.length;
+      syncSearchSelection();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      searchIdx = (searchIdx - 1 + links.length) % links.length;
+      syncSearchSelection();
+    } else if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      links[searchIdx]?.click();
+    }
+  });
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       if (dlg.open) dlg.close(); else openSearch();
+      return;
+    }
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !dlg.open) {
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      e.preventDefault();
+      openSearch();
     }
   });
 
@@ -351,7 +420,7 @@
     if (!lbl) return;
     if (btn.copyTimer) clearTimeout(btn.copyTimer);
     const prev = btn.copyLabel ??= lbl.innerHTML;
-    lbl.innerHTML = !copied ? '<span lang="en">Select & copy</span><span lang="zh-CN">请手动复制</span>' : '<span lang="en">Copied</span><span lang="zh-CN">已复制</span>';
+    lbl.innerHTML = !copied ? '<span lang="en">Select &amp; copy</span><span lang="zh-CN">请手动复制</span>' : '<span lang="en">Copied</span><span lang="zh-CN">已复制</span>';
     btn.copyTimer = setTimeout(() => { lbl.innerHTML = prev; }, 1400);
   });
 })();

@@ -28,7 +28,7 @@
   <main class="doc-article">
     <div id="docsMobileNav"></div>
     <div class="doc-kicker"><span lang="en">Deploy · Containers</span><span lang="zh-CN">部署方式 · Docker 容器</span></div>
-    <h1><span lang="en">Docker &amp; GHCR (1-Command Deploy)</span><span lang="zh-CN">Docker 与 GHCR 部署</span></h1>
+    <h1><span lang="en">Docker &amp; GHCR</span><span lang="zh-CN">Docker 与 GHCR 部署</span></h1>
     <p class="doc-lead">
       <span lang="en">Every release publishes a multi-architecture container image (<code>linux/amd64</code>, <code>linux/arm64</code>) to <code>ghcr.io/piin-dev/piin:latest</code> (~10 MB compressed).</span>
       <span lang="zh-CN">每个版本都会自动推送官方多架构镜像（<code>linux/amd64</code>、<code>linux/arm64</code>）到 <code>ghcr.io/piin-dev/piin:latest</code>（压缩约 10 MB），NAS 和云服务器一行启动。</span>
@@ -53,7 +53,7 @@ docker logs piin</code></pre>
     <h2 id="docker-compose"><span lang="en">Docker Compose (recommended for NAS / servers)</span><span lang="zh-CN">Docker Compose（推荐 NAS 与长期运行）</span></h2>
     <p>
       <span lang="en">Download <a href="https://github.com/piin-dev/piin/blob/main/docker-compose.example.yml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>docker-compose.example.yml</code></a> or save this file as <code>docker-compose.yml</code>, then run <code>docker compose up -d</code>:</span>
-      <span lang="zh-CN">保存为 <code>docker-compose.yml</code>，执行 <code>docker compose up -d</code> 与 <code>docker compose logs piin</code> 即可：</span>
+      <span lang="zh-CN">下载 <a href="https://github.com/piin-dev/piin/blob/main/docker-compose.example.yml" target="_blank" rel="noopener noreferrer" class="doc-link"><code>docker-compose.example.yml</code></a> 或将下方内容保存为 <code>docker-compose.yml</code>，执行 <code>docker compose up -d</code> 与 <code>docker compose logs piin</code> 即可：</span>
     </p>
     <div class="code-box">
       <div class="code-bar">
