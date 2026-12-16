@@ -65,10 +65,59 @@
   </g>
 </svg>`;
 
+  function stripCodeForMentions(body) {
+    const lines = String(body || '').replace(/\r\n/g, '\n').split('\n');
+    const kept = [];
+    for (let i = 0; i < lines.length; i++) {
+      const unquoted = lines[i].replace(/^(?: {0,3}>\s?)+/, '');
+      const fm = unquoted.match(/^([ \t]*)(`{3,}|~{3,})([^\n]*)$/);
+      if (fm && !(fm[2][0] === '`' && fm[3].includes('`'))) {
+        const ch = fm[2][0];
+        const len = fm[2].length;
+        i++;
+        while (i < lines.length) {
+          const b = lines[i].replace(/^(?: {0,3}>\s?)+/, '').trim();
+          if (b.length >= len && [...b].every(c => c === ch)) break;
+          i++;
+        }
+        kept.push(' ');
+        continue;
+      }
+      kept.push(unquoted);
+    }
+    const text = kept.join('\n');
+    let out = '';
+    for (let i = 0; i < text.length; ) {
+      if (text[i] === '`') {
+        let n = 0;
+        while (i + n < text.length && text[i + n] === '`') n++;
+        let close = -1;
+        for (let j = i + n; j < text.length; ) {
+          if (text[j] === '`') {
+            let m = 0;
+            while (j + m < text.length && text[j + m] === '`') m++;
+            if (m === n) { close = j; break; }
+            j += m;
+          } else {
+            j++;
+          }
+        }
+        if (close !== -1) {
+          out += ' ';
+          i = close + n;
+          continue;
+        }
+        out += '`'.repeat(n);
+        i += n;
+        continue;
+      }
+      out += text[i++];
+    }
+    return out;
+  }
+
   function extractMentions(body) {
-    const clean = String(body || '')
-      .replace(/```[\s\S]*?```/g, ' ')
-      .replace(/`[^`\n]+`/g, ' ');
+    const clean = stripCodeForMentions(body);
     const out = [];
     const seen = new Set();
     for (const m of clean.matchAll(/(?:^|[^a-zA-Z0-9._-])@([a-zA-Z0-9._-]+)/g)) {
