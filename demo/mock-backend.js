@@ -134,17 +134,118 @@
     return out;
   }
 
+  function stripUrlsForMentions(text) {
+    // Strip Markdown link destinations [label](https://...) while preserving label text, then bare http(s) URLs.
+    let out = '';
+    for (let i = 0; i < text.length; ) {
+      if (text[i] === '[') {
+        let closeBracket = -1;
+        let depth = 0;
+        for (let j = i; j < text.length; j++) {
+          if (text[j] === '[') depth++;
+          else if (text[j] === ']') {
+            depth--;
+            if (depth === 0) { closeBracket = j; break; }
+          }
+        }
+        if (closeBracket > i + 1 && text[closeBracket + 1] === '(' && /^https?:\/\//i.test(text.slice(closeBracket + 2))) {
+          let pDepth = 1;
+          let endParen = -1;
+          for (let j = closeBracket + 2; j < text.length; j++) {
+            if (/\s/.test(text[j])) break;
+            if (text[j] === '(') pDepth++;
+            else if (text[j] === ')') {
+              pDepth--;
+              if (pDepth === 0) { endParen = j; break; }
+            }
+          }
+          if (endParen > closeBracket + 2) {
+            out += ' ' + text.slice(i + 1, closeBracket) + ' ';
+            i = endParen + 1;
+            continue;
+          }
+        }
+      }
+      out += text[i++];
+    }
+    return out.replace(/(^|[\s([{"'<：，。；、（「『【《])https?:\/\/[^\s<>"'\u3000-\u303F\uFF00-\uFFEF\u4E00-\u9FFF]+/gi, '$1 ');
+  }
+
   function extractMentions(body) {
-    const clean = stripCodeForMentions(body);
+    const s = stripUrlsForMentions(stripCodeForMentions(body));
+    const allow = (k) => k === 'start' || k === 'sep' || k === 'mention' || k === 'msg-ref' || k === 'slash-after-ref';
     const out = [];
     const seen = new Set();
-    for (const m of clean.matchAll(/(?:^|[^a-zA-Z0-9._-])@([a-zA-Z0-9._-]+)/g)) {
-      const h = m[1];
-      if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(h)) continue;
-      if (!seen.has(h)) {
-        seen.add(h);
-        out.push(h);
+    let prev = 'start';
+    for (let i = 0; i < s.length; ) {
+      const ch = s[i];
+      if (ch === '\\') {
+        let k = 0;
+        while (i + k < s.length && s[i + k] === '\\') k++;
+        const next = s[i + k];
+        if (next === '@' || next === '＠' || next === '#' || next === '＃') {
+          if (k % 2 === 1) {
+            prev = next === '#' || next === '＃' ? 'hash' : 'word';
+            i += k + 1;
+            continue;
+          }
+          prev = 'sep';
+          i += k;
+          continue;
+        }
+        prev = 'sep';
+        i += k;
+        continue;
       }
+      if (ch === '@' || ch === '＠') {
+        let j = i + 1;
+        while (j < s.length && /[a-zA-Z0-9._-]/.test(s[j])) j++;
+        const raw = s.slice(i + 1, j);
+        const isScopedPkg = raw.length > 0 && s[j] === '/' && j + 1 < s.length && /[a-zA-Z0-9._-]/.test(s[j + 1]);
+        if (allow(prev) && raw.length > 0 && !isScopedPkg) {
+          const clean = raw.replace(/\.+$/, '');
+          const trail = raw.slice(clean.length);
+          const h = clean.toLowerCase();
+          if (clean.length >= 1 && clean.length <= 64 && /^[a-z0-9][a-z0-9._-]{0,63}$/.test(h)) {
+            if (!seen.has(h)) {
+              seen.add(h);
+              out.push(h);
+            }
+            prev = trail ? 'sep' : 'mention';
+            i = j;
+            continue;
+          }
+        }
+        prev = raw.length > 0 ? 'word' : 'sep';
+        i = j;
+        continue;
+      }
+      if (ch === '#' || ch === '＃') {
+        if (s[i + 1] === '#' || s[i + 1] === '＃') {
+          while (i < s.length && (s[i] === '#' || s[i] === '＃')) i++;
+          prev = 'hash';
+          continue;
+        }
+        let j = i + 1;
+        while (j < s.length && /[a-zA-Z0-9_]/.test(s[j])) j++;
+        const tok = s.slice(i + 1, j);
+        if (allow(prev) && /^[1-9][0-9]*$/.test(tok)) {
+          prev = 'msg-ref';
+        } else {
+          prev = tok.length > 0 ? 'word' : 'hash';
+        }
+        i = j;
+        continue;
+      }
+      if (ch === '/') {
+        prev = (prev === 'mention' || prev === 'msg-ref') ? 'slash-after-ref' : 'slash-after-word';
+        i++;
+        continue;
+      }
+      if (/[a-zA-Z0-9]/.test(ch)) prev = 'word';
+      else if (ch === '.' || ch === '_' || ch === '-') prev = (prev === 'word' || prev === 'ident-punct') ? 'ident-punct' : 'sep';
+      else prev = 'sep';
+      i++;
     }
     return out;
   }

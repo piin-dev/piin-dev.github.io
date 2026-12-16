@@ -596,27 +596,58 @@ try {
   }
   console.log('DESIGN HANDBOOK MATRIX DONE');
 
-  // 6. Demo live checks: 64-char vs 65-char @mention, backtick refs/commands, inline image placement & edit, and 320px wide table scroll
+  // 6. Demo live checks: 64-char vs 65-char @mention, casing/trailing-punct/URL/member-filter, backtick refs/room refs, composer @/# autocomplete, inline image placement & edit, and 320px wide table scroll
   await browser.goto(`${baseUrl}/demo/?lang=en&theme=light#room/piik/main`, { name: '1280x860', w: 1280, h: 860, mobile: false }, 'light', 700);
   const demoFeatureCheck = await browser.evalJS(`(async () => {
     const auth = { 'Authorization': 'Bearer ' + localStorage.getItem('piin_bearer_token') };
     const h64 = 'a' + 'b'.repeat(63);
     const h65 = 'c' + 'd'.repeat(64);
+    await fetch('/api/admin/tokens', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...auth },
+      body: JSON.stringify({ name: h64, role: 'agent', rooms: ['piik/*'], perms: ['read', 'post', 'board'] }),
+    });
+    // Reload room roster so knownMentions includes h64
+    document.querySelector('[data-room="piik/webrtc"]').click();
+    await new Promise(r => setTimeout(r, 220));
+    document.querySelector('[data-room="piik/main"]').click();
+    await new Promise(r => setTimeout(r, 280));
+
     const res = await fetch('/api/rooms/piik/main/messages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...auth },
       body: JSON.stringify({
         kind: 'chat',
-        body: 'Check @' + h64 + ' and @' + h65 + ' and \`@codex\` and \`#1\` and \`piin post @codex\`',
+        body: 'Check @' + h64 + ' and @' + h65 + ' and Thanks @Codex. and @media and https://example.com/@owner and \`@codex\` and \`@media\` and \`#1\` and #1/#2 and #piik/webrtc and \`piin post @codex\`',
       }),
     });
     const posted = await res.json();
-    await new Promise(r => setTimeout(r, 180));
+    await new Promise(r => setTimeout(r, 220));
     const msgEl = document.querySelector('[data-msg-id="' + posted.id + '"]');
     const activePills = [...(msgEl?.querySelectorAll('.mention:not(.reference)') || [])].map(s => s.textContent);
     const quietRefPills = [...(msgEl?.querySelectorAll('.mention.reference') || [])].map(s => s.textContent);
-    const refBtns = [...(msgEl?.querySelectorAll('button.msg-ref') || [])].map(b => b.textContent);
+    const refBtns = [...(msgEl?.querySelectorAll('button.msg-ref:not(.room-ref)') || [])].map(b => b.textContent);
+    const roomRefBtns = [...(msgEl?.querySelectorAll('button.room-ref') || [])].map(b => b.dataset.room);
     const literalCodes = [...(msgEl?.querySelectorAll('code') || [])].map(c => c.textContent);
+
+    // Composer CJK @ trigger + # message/room autocomplete
+    const ta = document.getElementById('msgInput');
+    ta.focus();
+    ta.value = '找@co';
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 80));
+    const cjkAtMenuOpen = !document.getElementById('mentionMenu').hidden;
+    const cjkAtItems = [...document.querySelectorAll('#mentionMenu .mention-item')].map(b => b.dataset.mentionName);
+
+    ta.value = '看#1';
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 80));
+    const hashMenuOpen = !document.getElementById('mentionMenu').hidden;
+    const hashItems = [...document.querySelectorAll('#mentionMenu .mention-item')].map(b => b.dataset.mentionName);
+    ta.value = '';
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
 
     // Inline image upload (1x1 valid PNG) + interleaved text message + edit redraw
     const pngBytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII='), c => c.charCodeAt(0));
@@ -671,7 +702,12 @@ try {
       activePills,
       quietRefPills,
       refBtns,
+      roomRefBtns,
       literalCodes,
+      cjkAtMenuOpen,
+      cjkAtItems,
+      hashMenuOpen,
+      hashItems,
       upIsImage: upMeta.is_image,
       svgIsImage: upSvg.is_image,
       inlineImgLoaded,
@@ -684,14 +720,22 @@ try {
   console.log('DEMO FEATURES CHECK:', JSON.stringify(demoFeatureCheck));
   if (browser.errors.length) noteIssue(`DEMO feature errors: ${browser.errors.join(' | ')}`);
   if (!demoFeatureCheck.mentions?.includes('a' + 'b'.repeat(63))) noteIssue('DEMO mock-backend failed to extract 64-char @mention');
-  if (demoFeatureCheck.mentions?.some(m => m.startsWith('c'))) noteIssue('DEMO mock-backend truncated 65-char @mention instead of rejecting it');
-  if (demoFeatureCheck.mentions?.includes('codex')) noteIssue('DEMO mock-backend extracted @codex inside inline code');
-  if (!demoFeatureCheck.activePills.includes('@' + 'a' + 'b'.repeat(63)) || demoFeatureCheck.activePills.some(p => p.startsWith('@c'))) {
+  if (demoFeatureCheck.mentions?.some(m => m.startsWith('c') && m.length > 10)) noteIssue('DEMO mock-backend truncated 65-char @mention instead of rejecting it');
+  if (!demoFeatureCheck.mentions?.includes('codex')) noteIssue('DEMO mock-backend failed to extract uppercase/trailing-dot @Codex.');
+  if (demoFeatureCheck.mentions?.includes('owner')) noteIssue('DEMO mock-backend extracted @owner inside bare URL');
+  if (!demoFeatureCheck.activePills.includes('@' + 'a' + 'b'.repeat(63)) || !demoFeatureCheck.activePills.includes('@Codex') || demoFeatureCheck.activePills.includes('@media')) {
     noteIssue(`DEMO active mention pills mismatch: ${JSON.stringify(demoFeatureCheck.activePills)}`);
   }
-  if (!demoFeatureCheck.quietRefPills.includes('@codex')) noteIssue(`DEMO quiet backtick @codex ref missing: ${JSON.stringify(demoFeatureCheck.quietRefPills)}`);
-  if (!demoFeatureCheck.refBtns.includes('#1')) noteIssue(`DEMO backtick #1 jump ref missing: ${JSON.stringify(demoFeatureCheck.refBtns)}`);
-  if (!demoFeatureCheck.literalCodes.includes('piin post @codex')) noteIssue(`DEMO command code not preserved literally: ${JSON.stringify(demoFeatureCheck.literalCodes)}`);
+  if (!demoFeatureCheck.quietRefPills.includes('@codex') || demoFeatureCheck.quietRefPills.includes('@media')) {
+    noteIssue(`DEMO quiet backtick refs mismatch: ${JSON.stringify(demoFeatureCheck.quietRefPills)}`);
+  }
+  if (!demoFeatureCheck.refBtns.includes('#1') || !demoFeatureCheck.refBtns.includes('#2')) noteIssue(`DEMO #1/#2 jump refs missing: ${JSON.stringify(demoFeatureCheck.refBtns)}`);
+  if (!demoFeatureCheck.roomRefBtns.includes('piik/webrtc')) noteIssue(`DEMO #piik/webrtc room ref missing: ${JSON.stringify(demoFeatureCheck.roomRefBtns)}`);
+  if (!demoFeatureCheck.literalCodes.includes('piin post @codex') || !demoFeatureCheck.literalCodes.includes('@media')) {
+    noteIssue(`DEMO literal codes mismatch: ${JSON.stringify(demoFeatureCheck.literalCodes)}`);
+  }
+  if (!demoFeatureCheck.cjkAtMenuOpen || !demoFeatureCheck.cjkAtItems.includes('codex')) noteIssue(`DEMO CJK @ autocomplete failed: ${JSON.stringify(demoFeatureCheck.cjkAtItems)}`);
+  if (!demoFeatureCheck.hashMenuOpen || !demoFeatureCheck.hashItems.includes('#1')) noteIssue(`DEMO # ref autocomplete failed: ${JSON.stringify(demoFeatureCheck.hashItems)}`);
   if (!demoFeatureCheck.upIsImage || demoFeatureCheck.svgIsImage !== false) noteIssue(`DEMO upload is_image check failed: png=${demoFeatureCheck.upIsImage} svg=${demoFeatureCheck.svgIsImage}`);
   if (!demoFeatureCheck.inlineImgLoaded || demoFeatureCheck.galleryDupCount !== 0) noteIssue(`DEMO inline image render failed: loaded=${demoFeatureCheck.inlineImgLoaded} dup=${demoFeatureCheck.galleryDupCount}`);
   if (demoFeatureCheck.inlineAfterEdit !== false || demoFeatureCheck.galleryAfterEdit !== 1) noteIssue(`DEMO edit marker removal failed: inline=${demoFeatureCheck.inlineAfterEdit} gallery=${demoFeatureCheck.galleryAfterEdit}`);
