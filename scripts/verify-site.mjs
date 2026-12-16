@@ -551,6 +551,14 @@ try {
   if (!docsIx.themeAria.includes('模式') || !docsIx.searchAria.includes('搜索')) noteIssue(`DOCS ZH ARIA labels not localized: theme="${docsIx.themeAria}" search="${docsIx.searchAria}"`);
   if (docsIx.overflowAfterLongToken > 0) noteIssue(`DOCS overflows with long unbroken code token: +${docsIx.overflowAfterLongToken}px`);
 
+  // Verify home.css and docs/docs.css inherit --sans / --mono from shared demo/tokens.css
+  for (const rel of ['home.css', 'docs/docs.css']) {
+    const css = fs.readFileSync(path.join(SITE_DIR, rel), 'utf8');
+    if (/^\s*--(?:sans|mono)\s*:/m.test(css)) {
+      noteIssue(`${rel} redefines --sans or --mono instead of inheriting from demo/tokens.css`);
+    }
+  }
+
   // Also test search dialog fits on 844x390 landscape phone!
   await browser.goto(`${baseUrl}/docs/reference.html?lang=zh`, { name: '844x390-land', w: 844, h: 390, mobile: true }, 'dark', 260);
   const landDlg = await browser.evalJS(`(async () => {
@@ -561,6 +569,66 @@ try {
   })()`);
   console.log('LANDSCAPE SEARCH DIALOG:', JSON.stringify(landDlg));
   if (!landDlg.fits) noteIssue(`DOCS landscape search dialog overflows viewport: bottom=${landDlg.bottom} > vh=${landDlg.vh}`);
+
+  // 5. Design handbook (/docs/design.html) across narrow 320px, mobile, landscape, desktop (EN & ZH)
+  const designVps = [
+    { name: '320x568', w: 320, h: 568, mobile: true },
+    { name: '390x844', w: 390, h: 844, mobile: true },
+    { name: '680x800', w: 680, h: 800, mobile: true },
+    { name: '844x390-land', w: 844, h: 390, mobile: true },
+    { name: '1280x860', w: 1280, h: 860, mobile: false },
+  ];
+  await browser.evalJS(`localStorage.removeItem('piin_site_theme'); localStorage.removeItem('piin_site_lang');`);
+  for (const lang of ['en', 'zh']) {
+    for (const vp of designVps) {
+      await browser.goto(`${baseUrl}/docs/design.html?lang=${lang}`, vp, lang === 'en' ? 'light' : 'dark', 300);
+      const r = await browser.evalJS(`(() => ({
+        overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        sections: document.querySelectorAll('section').length,
+      }))()`);
+      if (browser.errors.length) noteIssue(`DESIGN ${lang} ${vp.name}: errors: ${browser.errors.join(' | ')}`);
+      if (r.overflowX > 0) noteIssue(`DESIGN ${lang} ${vp.name}: horizontal overflow ${r.overflowX}px`);
+      if (r.sections < 1) noteIssue(`DESIGN ${lang} ${vp.name}: failed to render sections`);
+      if (shotsDir && ['320x568', '1280x860'].includes(vp.name)) {
+        await browser.shot(path.join(shotsDir, `design_${lang}_${vp.name}.png`));
+      }
+    }
+  }
+  console.log('DESIGN HANDBOOK MATRIX DONE');
+
+  // 6. Demo live mention boundary check (64-char valid handle vs 65-char overlong handle vs code-fenced @codex)
+  await browser.goto(`${baseUrl}/demo/?lang=en&theme=light#room/piik/main`, { name: '1280x860', w: 1280, h: 860, mobile: false }, 'light', 700);
+  const mentionCheck = await browser.evalJS(`(async () => {
+    const h64 = 'a' + 'b'.repeat(63);
+    const h65 = 'c' + 'd'.repeat(64);
+    const res = await fetch('/api/rooms/piik/main/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('piin_bearer_token') },
+      body: JSON.stringify({ kind: 'chat', body: 'Check @' + h64 + ' and @' + h65 + ' and \`@codex\`' }),
+    });
+    const posted = await res.json();
+    await new Promise(r => setTimeout(r, 150));
+    const msgEl = document.querySelector('[data-msg-id="' + posted.id + '"]');
+    const pills = [...(msgEl?.querySelectorAll('.mention') || [])].map(s => s.textContent);
+    return {
+      h64Len: h64.length,
+      h65Len: h65.length,
+      mentions: posted.mentions,
+      deliveryHint: posted.delivery_hint || '',
+      pills,
+      hasH64Pill: pills.includes('@' + h64),
+      hasH65OrPrefixPill: pills.some(p => p.startsWith('@c')),
+      hasCodeMentionPill: pills.includes('@codex'),
+    };
+  })()`);
+  console.log('DEMO MENTION CHECK:', JSON.stringify(mentionCheck));
+  if (browser.errors.length) noteIssue(`DEMO mention errors: ${browser.errors.join(' | ')}`);
+  if (!mentionCheck.mentions?.includes('a' + 'b'.repeat(63))) noteIssue('DEMO mock-backend failed to extract 64-char @mention');
+  if (mentionCheck.mentions?.some(m => m.startsWith('c'))) noteIssue('DEMO mock-backend truncated 65-char @mention instead of rejecting it');
+  if (mentionCheck.mentions?.includes('codex')) noteIssue('DEMO mock-backend extracted @codex inside inline code');
+  if (!mentionCheck.hasH64Pill || mentionCheck.hasH65OrPrefixPill || mentionCheck.hasCodeMentionPill) {
+    noteIssue(`DEMO markdown mention rendering mismatch: ${JSON.stringify(mentionCheck.pills)}`);
+  }
 
   // Check 404s
   if (missing404.length) noteIssue(`HTTP 404 requests: ${[...new Set(missing404)].join(', ')}`);

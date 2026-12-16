@@ -11,9 +11,7 @@
   --line-strong: light-dark(#CFC7B9, #45403A);
   --accent: light-dark(var(--brand-day), var(--brand-night));
   --on-accent: light-dark(#FFFFFF, #1A0D07);
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --serif: Georgia, "Times New Roman", serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   --shell-max: 1184px;
   --head-h: 72px;

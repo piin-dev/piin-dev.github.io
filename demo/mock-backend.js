@@ -65,6 +65,23 @@
   </g>
 </svg>`;
 
+  function extractMentions(body) {
+    const clean = String(body || '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/`[^`\n]+`/g, ' ');
+    const out = [];
+    const seen = new Set();
+    for (const m of clean.matchAll(/(?:^|[^a-zA-Z0-9._-])@([a-zA-Z0-9._-]+)/g)) {
+      const h = m[1];
+      if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(h)) continue;
+      if (!seen.has(h)) {
+        seen.add(h);
+        out.push(h);
+      }
+    }
+    return out;
+  }
+
   const nowIso = (offsetMin = 0) => new Date(Date.now() + offsetMin * 60000).toISOString();
 
   const fileBlobs = new Map([
@@ -746,8 +763,8 @@
           const body = JSON.parse(init.body || '{}');
           const atts = (body.file_ids || []).map(id => fileMetas.get(id)).filter(Boolean);
           const text = String(body.body || '');
-          const mentions = [...new Set((text.match(/(?:^|\s)@([a-zA-Z0-9._-]+)/g) || []).map(s => s.trim().slice(1).toLowerCase()))];
-          const members = demoTokens.filter(t => canRoom(t, rName)).map(t => t.name.toLowerCase());
+          const mentions = extractMentions(text);
+          const members = demoTokens.filter(t => canRoom(t, rName)).map(t => t.name);
           const unknown = mentions.filter(h => h !== 'all' && !members.includes(h));
           const msg = {
             id: nextMsgId++,
@@ -915,7 +932,10 @@
       if (idx === -1) return jsonRes({ error: 'message not found' }, 404);
       if (method === 'PATCH') {
         const body = JSON.parse(init.body || '{}');
-        if (body.body !== undefined) messages[idx].body = String(body.body).trim();
+        if (body.body !== undefined) {
+          messages[idx].body = String(body.body).trim();
+          messages[idx].mentions = extractMentions(messages[idx].body);
+        }
         if (body.kind) messages[idx].kind = body.kind;
         messages[idx].edited_at = nowIso(0);
         emitSSE({ type: 'message_updated', room: messages[idx].room, message: messages[idx] });
