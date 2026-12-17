@@ -210,6 +210,8 @@ async function launchBrowser() {
   });
   await send('Page.enable');
   await send('Runtime.enable');
+  // A background target can change activeElement without dispatching focus.
+  await send('Page.bringToFront');
 
   const evalJS = async (expression) => {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
@@ -604,9 +606,28 @@ try {
         }
         check(el('#geometry').textContent.includes(Math.round(first.left - box('.drawing').left) + 'px'), 'reported text inset');
         check([...document.querySelectorAll('.value')].every(v => v.lastChild.textContent.trim()), 'undefined design variable');
-        el('#compact').click();
-        check(el('#recipe').textContent.includes('.btn-sm'), 'compact recipe');
         const input = el('#lookup');
+        for (const sample of document.querySelectorAll('.sample-controls > :not(#tryDialog)')) {
+          // Hold the pressed transform still to detect measurements taken during the transition.
+          sample.style.transition = 'none';
+          sample.style.transform = 'scale(.97)';
+          if (sample === el('#field')) {
+            sample.focus({ preventScroll: true });
+            check(sample.matches(':focus'), 'field focus');
+          } else sample.click();
+          const selector = '.' + [...sample.classList].join('.');
+          check(el('#recipe').textContent === selector, selector + ' recipe');
+          const readout = el('#measure').textContent;
+          check(readout.startsWith(sample.offsetWidth + ' × ' + sample.offsetHeight + ' px'), selector + ' pressed dimensions');
+          const icon = sample.querySelector('.i');
+          if (icon) check(readout.includes(getComputedStyle(icon).width), selector + ' glyph size');
+          input.value = selector;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          check(!!el('.rule-row'), selector + ' lookup');
+          sample.style.removeProperty('transform');
+          sample.style.removeProperty('transition');
+        }
+        el('#field').blur();
         input.value = '.msg-shortcuts';
         input.dispatchEvent(new Event('input', { bubbles: true }));
         check(!!el('.rule-row'), 'lookup by class');
