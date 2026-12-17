@@ -593,10 +593,15 @@ try {
         const box = s => el(s).getBoundingClientRect();
         const first = box('.drawing .md');
         const next = box('.drawing .grouped .md');
+        const narrow = matchMedia('(max-width:680px)').matches;
         const touch = matchMedia('(pointer:coarse), (max-width:680px)').matches;
         const issues = [];
         const check = (ok, label) => { if (!ok) issues.push(label); };
-        check(Math.abs(first.left - next.left) <= 1 && Math.abs(first.left - box('.drawing .msg-author').left) <= 1, 'text origins');
+        check(
+          Math.abs(first.left - next.left) <= 1 &&
+          Math.abs(first.left - box(narrow ? '.drawing .avatar' : '.drawing .msg-author').left) <= 1,
+          'text origins'
+        );
         if (touch) check(Math.abs(first.right - next.right) <= 1, 'follow-up width');
         check(Math.abs(box('#regular').height - box('#field').height) <= 1, 'button and input height');
         const sizes = getComputedStyle(document.documentElement);
