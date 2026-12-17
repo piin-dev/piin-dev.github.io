@@ -70,9 +70,9 @@
     {
       id: 'design', href: './design.html', groupEn: 'Reference', groupZh: '参考与原理',
       titleEn: 'Design handbook', titleZh: '界面设计手册',
-      descEn: 'Check control sizes, typography, spacing and alignment with interactive examples.',
-      descZh: '通过交互示例查看控件尺寸、字体层级、间距、对齐和配色依据。',
-      keys: 'design handbook interface typography font size alignment spacing color buttons tokens.css 布局 设计规范 按钮 控件 字号 字重 边距 间距 配色 对齐 辅助线',
+      descEn: 'Choose a reusable control and check how alignment, hit areas, spacing and corner radii support the task.',
+      descZh: '按任务选用已有控件，实测正文对齐、点击区域、间距和圆角，查看背后的设计理由。',
+      keys: 'design handbook interface typography font size alignment spacing padding margin radius color buttons tokens.css app.css 布局 设计规范 按钮 控件 字号 字重 边距 间距 圆角 配色 对齐 辅助线 复用 设计初衷 点击区域',
       edit: 'docs/design.html'
     }
   ];

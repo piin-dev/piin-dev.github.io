@@ -586,13 +586,38 @@ try {
   for (const lang of ['en', 'zh']) {
     for (const vp of designVps) {
       await browser.goto(`${baseUrl}/docs/design.html?lang=${lang}`, vp, lang === 'en' ? 'light' : 'dark', 300);
-      const r = await browser.evalJS(`(() => ({
-        overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        sections: document.querySelectorAll('section').length,
-      }))()`);
+      const r = await browser.evalJS(`(() => {
+        const el = s => document.querySelector(s);
+        const box = s => el(s).getBoundingClientRect();
+        const first = box('.drawing .md');
+        const next = box('.drawing .grouped .md');
+        const touch = matchMedia('(pointer:coarse), (max-width:680px)').matches;
+        const issues = [];
+        const check = (ok, label) => { if (!ok) issues.push(label); };
+        check(Math.abs(first.left - next.left) <= 1 && Math.abs(first.left - box('.drawing .msg-author').left) <= 1, 'text origins');
+        if (touch) check(Math.abs(first.right - next.right) <= 1, 'follow-up width');
+        check(Math.abs(box('#regular').height - box('#field').height) <= 1, 'button and input height');
+        const sizes = getComputedStyle(document.documentElement);
+        for (const [id, token] of [['#regular','hit'],['#compact','hit-sm'],['#inlineTool','hit-inline']]) {
+          const minimum = parseFloat(sizes.getPropertyValue('--' + (touch ? 'target' : token)));
+          check(box(id).height === minimum && box(id).width >= minimum, id + ' hit area');
+        }
+        check(el('#geometry').textContent.includes(Math.round(first.left - box('.drawing').left) + 'px'), 'reported text inset');
+        check([...document.querySelectorAll('.value')].every(v => v.lastChild.textContent.trim()), 'undefined design variable');
+        el('#compact').click();
+        check(el('#recipe').textContent.includes('.btn-sm'), 'compact recipe');
+        const input = el('#lookup');
+        input.value = '.msg-shortcuts';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        check(!!el('.rule-row'), 'lookup by class');
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        el('#regular').click();
+        return { overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth, issues };
+      })()`);
       if (browser.errors.length) noteIssue(`DESIGN ${lang} ${vp.name}: errors: ${browser.errors.join(' | ')}`);
       if (r.overflowX > 0) noteIssue(`DESIGN ${lang} ${vp.name}: horizontal overflow ${r.overflowX}px`);
-      if (r.sections < 1) noteIssue(`DESIGN ${lang} ${vp.name}: failed to render sections`);
+      for (const issue of r.issues) noteIssue(`DESIGN ${lang} ${vp.name}: ${issue}`);
       if (shotsDir && ['320x568', '1280x860'].includes(vp.name)) {
         await browser.shot(path.join(shotsDir, `design_${lang}_${vp.name}.png`));
       }
