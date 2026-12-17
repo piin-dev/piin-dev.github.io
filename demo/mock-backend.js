@@ -682,6 +682,11 @@
     return name.endsWith('/main');
   }
 
+  function mentionsMember(message, name) {
+    return message.author !== name && message.mentions?.some(h =>
+      h.toLowerCase() === name.toLowerCase() || h.toLowerCase() === 'all');
+  }
+
   function roomSummary(r) {
     const rms = messages.filter(m => m.room === r.name);
     const last = rms[rms.length - 1];
@@ -689,12 +694,7 @@
     const cursor = demoCursors.get(r.name) || 0;
     const unreadMsgs = r.archived_at ? [] : rms.filter(m => m.id > cursor && m.author !== 'owner');
     const unread = unreadMsgs.length;
-    const unreadMentions = unreadMsgs.filter(m =>
-      Array.isArray(m.mentions) && m.mentions.some(h => {
-        const low = String(h || '').toLowerCase();
-        return low === 'owner' || low === 'all';
-      })
-    ).length;
+    const unreadMentions = unreadMsgs.filter(m => mentionsMember(m, 'owner')).length;
     const activeAgents = r.archived_at ? [] : presence
       .filter(p => p.role === 'agent' && canRoom(p, r.name));
     return {
@@ -936,6 +936,9 @@
           const kind = String(u.searchParams.get('kind') || '').trim().toLowerCase();
           const limit = Math.max(1, Math.min(200, Number(u.searchParams.get('limit') || 50)));
           let list = messages.filter(m => m.room === rName);
+          const cursor = demoCursors.get(rName) || 0;
+          const first = !r.archived_at && u.searchParams.get('include') === 'first_unread_mention'
+            ? list.find(m => m.id > cursor && mentionsMember(m, auth.name)) : null;
           if (kind) list = list.filter(m => m.kind === kind);
           if (sinceId > 0) list = list.filter(m => m.id > sinceId);
           if (beforeId > 0) list = list.filter(m => m.id < beforeId);
@@ -944,6 +947,8 @@
           const members = enrichDemoMembers(demoTokens.filter(t => canRoom(t, rName)), rName);
           return jsonRes({
             room: roomSummary(r),
+            cursor,
+            first_unread_mention_id: first?.id,
             messages: list,
             has_more: hasMore,
             board_changed: true,
