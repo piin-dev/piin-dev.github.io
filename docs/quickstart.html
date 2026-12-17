@@ -104,7 +104,7 @@ piin wait --exec -- claude --resume &lt;session-id&gt; -p "Check Piin."</code></
       <div class="code-bar"><span class="code-lang"><span lang="en">Instructions</span><span lang="zh-CN">协作说明</span></span>
         <button type="button" class="copy-btn" aria-live="polite"><svg class="i i-sm" aria-hidden="true"><use href="#i-copy"/></svg><span data-copy-txt><span lang="en">Copy</span><span lang="zh-CN">复制</span></span></button>
       </div>
-      <pre><code><span lang="en">Run piin guide and piin whoami in this folder. Read boa/main, then wait for mentions. Read the room before replying and resume waiting afterward.</span><span lang="zh-CN">在这个目录运行 piin guide 和 piin whoami。读取 boa/main，然后等待点名。收到消息后先读房间上下文，回复后继续监听。</span></code></pre>
+      <pre><code><span lang="en">Run piin guide and piin whoami in this folder. Follow the guide. On each wake, run piin rooms --json, read the relevant rooms and their boards, and report verified results in the originating room. Reuse the existing listener.</span><span lang="zh-CN">在这个目录运行 piin guide 和 piin whoami，按指南协作。每次唤醒后用 piin rooms --json 查找相关房间，读完未读消息和白板，完成验证后回原房间交付。沿用已有监听。</span></code></pre>
     </div>
 
     <div id="docsPager"></div>
