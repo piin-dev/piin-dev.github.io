@@ -301,6 +301,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .callout-warn { background: var(--ask-bg); border-color: var(--ask-line); }
 .callout-warn .callout-title { color: var(--ask-ink); }
 
+/* Long CLI examples and their descriptions share the full reading width. */
+.cli-reference { margin: var(--space-4) 0 var(--space-5); line-height: var(--leading-ui); }
+.cli-reference dt { padding-top: var(--space-4); border-top: var(--rule) solid var(--line); }
+.cli-reference code { display: inline-block; max-width: 100%; }
+.cli-reference dt code {
+  padding: 0; background: none; border: 0; color: var(--accent-ink); text-wrap: balance;
+  font-size: var(--fs-ui); font-weight: var(--weight-medium); word-break: normal; overflow-wrap: anywhere;
+}
+.cli-reference dd { margin: var(--space-2) 0 var(--space-4); font-size: var(--fs-ui); color: var(--text-2); }
+
 /* Tables */
 .table-wrap {
   margin: var(--space-4) 0 var(--space-5); overflow-x: auto;

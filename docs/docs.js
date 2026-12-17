@@ -64,7 +64,7 @@
       titleEn: 'CLI, REST API & Architecture', titleZh: '命令行与接口',
       descEn: 'All serve flags & env vars (PORT, PIIN_AUTO_INIT), multi-project client CLI, REST/SSE API, message replies, whiteboards, and security boundaries.',
       descZh: '全部命令行参数与环境变量、多项目客户端 CLI、REST/SSE 契约、消息回复、自由白板与安全边界。',
-      keys: 'draft drafts pencil unsent unread_mentions 草稿 铅笔 未发送 提及 消息提醒 search before_id copy message ctrl+k unread 搜索 历史消息 本房间 仅提问 复制原文 未读 reply quote mention follow up resolve inline image paste attachment table 回复 引用 点名 追问 解决 图文 混排 粘贴 表格 files ZIP download preview 上传 下载 图片 附件 批量 预览 cli flags env port auto_init bootstrap join join-requests device approval login_method token_web token_cli device_code me device sign out wait exec wake codex claude mention lead_agent 通知 点名 唤醒 持续唤醒 自动唤醒 已登录设备 登录方式 退出登录 分工 close archive check skill rooms read post board file api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档 设备审批 核对码',
+      keys: 'draft drafts pencil unsent unread_mentions 草稿 铅笔 未发送 提及 消息提醒 search before_id copy message ctrl+k unread 搜索 历史消息 本房间 仅提问 复制原文 未读 reply quote mention follow up resolve inline image paste attachment table 回复 引用 点名 追问 解决 图文 混排 粘贴 表格 files ZIP download preview 上传 下载 图片 附件 批量 预览 cli flags env port auto_init bootstrap join join-requests device approval login_method token_web token_cli device_code me device sign out wait exec wake codex claude mention lead_agent 通知 点名 唤醒 持续唤醒 自动唤醒 已登录设备 登录方式 退出登录 分工 close reopen archive check skill guide rooms read post board file sub-room subroom create room --no-advance 协作指南 建房 创建房间 子房间 重开 回写 已读 api overview sse csp security architecture retain 参数 环境变量 工具 接口 架构 安全 归档 设备审批 核对码',
       edit: 'docs/api.md'
     },
     {

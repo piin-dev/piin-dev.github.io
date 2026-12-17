@@ -328,6 +328,8 @@ const LAYOUT_AUDIT_EXPR = `(() => {
       }
     }
   }
+  const clippedCommands = [...document.querySelectorAll('.cli-reference dt, .cli-reference dd')]
+    .filter(el => el.scrollWidth > el.clientWidth + 1).length;
   const wrappedTableCodes = [...document.querySelectorAll('td:not(:last-child) code')].filter(c => c.getClientRects().length > 1).length;
   const clippedTables = [...document.querySelectorAll('.table-wrap')].filter(w => {
     const r = w.getBoundingClientRect();
@@ -341,6 +343,7 @@ const LAYOUT_AUDIT_EXPR = `(() => {
     headerIssues,
     smallTargets,
     wrappedTableCodes,
+    clippedCommands,
     clippedTables,
     lang: doc.lang,
     title: document.title,
@@ -448,6 +451,7 @@ try {
         if (r.overflowX > 0) noteIssue(`DOC ${p} ${lang} ${vp.name}: horizontal overflow ${r.overflowX}px`);
         for (const hi of r.headerIssues) noteIssue(`DOC ${p} ${lang} ${vp.name}: ${hi}`);
         for (const st of r.smallTargets) noteIssue(`DOC ${p} ${lang} ${vp.name}: small touch target ${st}`);
+        if (r.clippedCommands > 0) noteIssue(`DOC ${p} ${lang} ${vp.name}: ${r.clippedCommands} clipped CLI examples or descriptions`);
         if (r.clippedTables > 0) noteIssue(`DOC ${p} ${lang} ${vp.name}: ${r.clippedTables} clipped tables`);
         if (r.wrappedTableCodes > 0) noteIssue(`DOC ${p} ${lang} ${vp.name}: ${r.wrappedTableCodes} wrapped flag/env table codes`);
         if (shotsDir && p === '/docs/reference.html' && lang === 'zh' && ['320x568', '601x800', '844x390-land', '860x900', '1280x860'].includes(vp.name)) {
