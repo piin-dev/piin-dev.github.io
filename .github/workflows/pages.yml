@@ -1,4 +1,4 @@
-name: Deploy GitHub Pages
+name: Deploy website
 
 on:
   push:
@@ -53,7 +53,7 @@ jobs:
                 const data = await res.json();
                 ref = String(data.tag_name || "").trim();
               }
-              if (!ref) throw new Error("Empty release ref");
+              if (!ref || /[\r\n]/.test(ref)) throw new Error("Invalid release ref");
               let shouldDeploy = true;
               if (process.env.EVENT_NAME === "schedule") {
                 try {
@@ -76,7 +76,7 @@ jobs:
 
   deploy:
     needs: check
-    if: needs.check.outputs.should_deploy == 'true'
+    if: github.ref == 'refs/heads/main' && needs.check.outputs.should_deploy == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -91,12 +91,12 @@ jobs:
       - name: Sync real Piin Web UI and design handbook from release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/sync-ui.mjs --remote --ref "${{ needs.check.outputs.ref }}"
+          PIIN_REF: ${{ needs.check.outputs.ref }}
+        run: node scripts/sync-ui.mjs --remote --ref "$PIIN_REF"
 
       - name: Verify synced demo scripts
         run: |
-          node --check scripts/sync-ui.mjs
-          for f in home.js docs/docs.js demo/*.js; do
+          for f in scripts/*.mjs home.js docs/docs.js demo/*.js; do
             node --check "$f"
           done
 
@@ -114,14 +114,27 @@ jobs:
         with:
           path: _site
 
+      # Check both origins against the same main tip, even after a Pages outage.
+      - name: Check that the website commit is still current
+        id: current
+        if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
+        shell: bash
+        run: |
+          latest=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ "$GITHUB_SHA" != "$latest" ]]; then
+            echo "Skipped an outdated website build. Run the workflow on current main to publish." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+
       - id: deployment
-        if: steps.uploaded.outcome == 'success'
+        if: steps.current.outputs.deploy == 'true' && steps.uploaded.outcome == 'success'
         uses: actions/deploy-pages@v4
         timeout-minutes: 5
 
       # A GitHub Pages outage must not block the Cloudflare Pages production origin.
       - name: Upload static site to Cloudflare Pages
-        if: ${{ !cancelled() && steps.stage.outcome == 'success' && vars.CLOUDFLARE_PAGES_PROJECT != '' }}
+        if: ${{ !cancelled() && steps.current.outcome == 'success' && steps.current.outputs.deploy == 'true' && vars.CLOUDFLARE_PAGES_PROJECT != '' }}
         env:
           PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

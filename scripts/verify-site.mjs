@@ -131,6 +131,8 @@ function checkStaticLinks() {
   return { pages: htmlFiles.length, checked, broken };
 }
 
+const missingPath = '/missing/nested/page';
+
 function startServer() {
   const missing404 = [];
   return new Promise((resolve) => {
@@ -141,9 +143,9 @@ function startServer() {
         filePath = path.join(filePath, 'index.html');
       }
       if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-        missing404.push(urlPath);
-        res.writeHead(404);
-        res.end('Not found');
+        if (urlPath !== missingPath) missing404.push(urlPath);
+        res.writeHead(404, { 'Content-Type': MIME['.html'] });
+        fs.createReadStream(path.join(SITE_DIR, '404.html')).pipe(res);
         return;
       }
       const ext = path.extname(filePath).toLowerCase();
@@ -356,6 +358,28 @@ const LAYOUT_AUDIT_EXPR = `(() => {
 })()`;
 
 try {
+  // Render the error document at a nested URL so relative links cannot accidentally pass.
+  for (const lang of ['en', 'zh']) {
+    for (const vp of HOME_VIEWPORTS.filter(v => [320, 390, 1280].includes(v.w))) {
+      await browser.goto(`${baseUrl}${missingPath}?lang=${lang}`, vp, lang === 'en' ? 'light' : 'dark');
+      const page = await browser.evalJS(`(() => {
+        const links = [...document.querySelectorAll('main .actions a')];
+        const rects = links.map(a => a.getBoundingClientRect());
+        return {
+          lang: document.documentElement.lang,
+          heading: document.querySelector('h1')?.innerText,
+          paths: links.map(a => a.pathname),
+          fits: rects.every(r => r.left >= 0 && r.right <= innerWidth && r.height >= 44 && r.top === rects[0].top),
+        };
+      })()`);
+      const label = `404 ${lang} ${vp.name}`;
+      if (browser.errors.length) noteIssue(`${label}: ${browser.errors.join(' | ')}`);
+      if (page.lang !== (lang === 'zh' ? 'zh-CN' : 'en') || page.heading !== (lang === 'zh' ? '找不到这个页面' : 'Page not found')) noteIssue(`${label}: wrong language or heading`);
+      if (!page.fits || page.paths.join(',') !== '/,/docs/,/demo/') noteIssue(`${label}: check recovery links and touch targets`);
+      if (shotsDir && vp.w === 390) await browser.shot(path.join(shotsDir, `404_${lang}_${vp.name}.png`));
+    }
+  }
+
   // 1. Homepage full viewport matrix (EN & ZH)
   for (const lang of ['en', 'zh']) {
     for (const vp of HOME_VIEWPORTS) {

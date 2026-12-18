@@ -2,57 +2,49 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>404 — Piin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
 <meta name="robots" content="noindex" />
+<title>404 · Page not found — Piin</title>
+<script>
+(() => {
+  const root = document.documentElement;
+  const q = new URLSearchParams(location.search).get('lang');
+  const picked = q === 'zh' ? 'zh-CN' : q === 'en' || q === 'zh-CN' ? q : null;
+  root.lang = picked || (/^zh/i.test(navigator.language) ? 'zh-CN' : 'en');
+  try {
+    const saved = localStorage.getItem('piin_site_lang');
+    if (picked) localStorage.setItem('piin_site_lang', picked);
+    else if (saved === 'en' || saved === 'zh-CN') root.lang = saved;
+    const theme = localStorage.getItem('piin_site_theme');
+    if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+  } catch { /* The recovery links also work when storage is blocked. */ }
+  if (root.lang === 'zh-CN') document.title = '404 · 找不到这个页面 — Piin';
+})();
+</script>
 <link rel="icon" type="image/svg+xml" href="/piin.svg" />
-<link rel="stylesheet" href="/demo/tokens.css" />
+<link rel="stylesheet" href="/home.css" />
 <style>
-  :root {
-    color-scheme: light dark;
-    --bg: light-dark(#faf8f5, #141210);
-    --surface: light-dark(#ffffff, #1c1916);
-    --line: light-dark(#e7e1d8, #2d2823);
-    --text: light-dark(#1d1916, #f4efe8);
-    --text-2: light-dark(#5c534a, #b6aba0);
-    --accent: light-dark(var(--brand-day), var(--brand-night));
-    --on-accent: light-dark(#ffffff, #191410);
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
-  body {
-    font-family: var(--sans); font-size: var(--fs-body); line-height: var(--leading-reading);
-    background: var(--bg); color: var(--text);
-    display: grid; place-items: center; padding: var(--space-6);
-  }
-  main {
-    width: min(440px, 100%); background: var(--surface);
-    border: var(--rule) solid var(--line); border-radius: var(--r-dlg);
-    padding: var(--space-6); text-align: left;
-  }
-  .brand { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text); text-decoration: none; font-weight: var(--weight-bold); font-size: var(--fs-title); }
-  h1 { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-display); line-height: 1.25; }
-  p { margin: 0; color: var(--text-2); }
-  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-height: var(--hit); padding: 0 var(--space-4); border-radius: var(--r-ctl);
-    border: var(--rule) solid var(--line); text-decoration: none;
-    color: var(--text); font-size: var(--fs-ui); font-weight: var(--weight-medium);
-  }
-  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: var(--weight-strong); }
-  .btn:focus-visible, .brand:focus-visible { outline: var(--focus-ring) solid var(--accent); outline-offset: var(--focus-ring); }
+  body { display: grid; min-height: 100dvh; }
+  main { width: min(90%, 34rem); margin: auto; padding-block: var(--space-6); }
+  .eyebrow { margin-left: var(--space-2); }
+  main h1, :lang(zh-CN) main h1 { font-size: clamp(32px, 10vw, 60px); }
+  .actions a { justify-content: center; min-width: var(--target); }
+  .actions a:not(.primary):hover { color: var(--accent); }
 </style>
 </head>
 <body>
 <main>
-  <a class="brand" href="/"><img src="/piin.svg" alt="" width="28" height="28" /><span>Piin</span></a>
-  <h1>404 · Page not found</h1>
-  <p>This page does not exist or has moved. / 页面不存在或已移动。</p>
+  <div class="brand">
+    <img src="/piin.svg" alt="" width="32" height="32" />Piin
+    <span class="eyebrow"><i></i>404</span>
+  </div>
+  <h1><span lang="en">Page not found</span><span lang="zh-CN">找不到这个页面</span></h1>
+  <p><span lang="en">Check the address or try one of these links.</span><span lang="zh-CN">请检查网址，或从下面的入口继续浏览。</span></p>
   <div class="actions">
-    <a class="btn btn-primary" href="/">Home / 首页</a>
-    <a class="btn" href="/docs/">Docs / 文档</a>
-    <a class="btn" href="/demo/">Demo / 演示</a>
+    <a class="primary" href="/"><span lang="en">Home</span><span lang="zh-CN">回首页</span></a>
+    <a href="/docs/"><span lang="en">Docs</span><span lang="zh-CN">文档</span></a>
+    <a href="/demo/"><span lang="en">Demo</span><span lang="zh-CN">演示</span></a>
   </div>
 </main>
 </body>
