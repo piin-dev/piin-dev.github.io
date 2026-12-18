@@ -20,7 +20,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -29,9 +29,9 @@ jobs:
       ref: ${{ steps.resolve.outputs.ref }}
       should_deploy: ${{ steps.resolve.outputs.should_deploy }}
     steps:
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Check target Piin release
         id: resolve
@@ -82,11 +82,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Sync real Piin Web UI and design handbook from release
         env:
@@ -101,15 +101,40 @@ jobs:
           done
 
       - name: Stage static site
+        id: stage
         run: |
           mkdir -p _site
-          cp -r demo docs index.html home.css home.js piin.svg docs.html llms.txt robots.txt sitemap.xml .nojekyll CNAME _site/
+          cp -r demo docs index.html home.css home.js piin.svg docs.html llms.txt robots.txt sitemap.xml .nojekyll _headers _site/
+          if [ -f CNAME ]; then cp CNAME _site/; fi
 
       - uses: actions/configure-pages@v5
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
+        id: uploaded
         with:
           path: _site
 
       - id: deployment
+        if: steps.uploaded.outcome == 'success'
         uses: actions/deploy-pages@v4
+        timeout-minutes: 5
+
+      # A GitHub Pages outage must not block the Cloudflare Pages production origin.
+      - name: Upload static site to Cloudflare Pages
+        if: ${{ !cancelled() && steps.stage.outcome == 'success' && vars.CLOUDFLARE_PAGES_PROJECT != '' }}
+        env:
+          PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set CLOUDFLARE_ACCOUNT_ID in the github-pages environment secrets}"
+          : "${CLOUDFLARE_API_TOKEN:?Set CLOUDFLARE_API_TOKEN in the github-pages environment secrets}"
+          if [[ ! "$PROJECT" =~ ^[a-z0-9-]+$ ]]; then
+            echo "::error::Invalid CLOUDFLARE_PAGES_PROJECT name: $PROJECT"
+            exit 1
+          fi
+          rm -f _site/CNAME
+          npm install --prefix "$RUNNER_TEMP/pages-client" --ignore-scripts --no-audit --no-fund --no-package-lock --no-save wrangler@4.175.0
+          "$RUNNER_TEMP/pages-client/node_modules/.bin/wrangler" pages deploy _site \
+            --project-name "$PROJECT" --branch main --commit-hash "$GITHUB_SHA"
