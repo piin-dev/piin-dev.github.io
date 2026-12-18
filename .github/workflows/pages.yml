@@ -105,7 +105,6 @@ jobs:
         run: |
           mkdir -p _site
           cp -r demo docs index.html 404.html home.css home.js piin.svg docs.html llms.txt robots.txt sitemap.xml .nojekyll _headers _redirects _site/
-          if [ -f CNAME ]; then cp CNAME _site/; fi
 
       - uses: actions/configure-pages@v5
 
@@ -147,7 +146,7 @@ jobs:
             echo "::error::Invalid CLOUDFLARE_PAGES_PROJECT name: $PROJECT"
             exit 1
           fi
-          rm -f _site/CNAME _site/docs.html
+          rm -f _site/docs.html
           npm install --prefix "$RUNNER_TEMP/pages-client" --ignore-scripts --no-audit --no-fund --no-package-lock --no-save wrangler@4.175.0
           "$RUNNER_TEMP/pages-client/node_modules/.bin/wrangler" pages deploy _site \
             --project-name "$PROJECT" --branch main --commit-hash "$GITHUB_SHA"
