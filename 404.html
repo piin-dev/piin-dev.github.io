@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>404 — Piin</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/svg+xml" href="/piin.svg" />
+<link rel="stylesheet" href="/demo/tokens.css" />
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#faf8f5, #141210);
+    --surface: light-dark(#ffffff, #1c1916);
+    --line: light-dark(#e7e1d8, #2d2823);
+    --text: light-dark(#1d1916, #f4efe8);
+    --text-2: light-dark(#5c534a, #b6aba0);
+    --accent: light-dark(var(--brand-day), var(--brand-night));
+    --on-accent: light-dark(#ffffff, #191410);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--sans); font-size: var(--fs-body); line-height: var(--leading-reading);
+    background: var(--bg); color: var(--text);
+    display: grid; place-items: center; padding: var(--space-6);
+  }
+  main {
+    width: min(440px, 100%); background: var(--surface);
+    border: var(--rule) solid var(--line); border-radius: var(--r-dlg);
+    padding: var(--space-6); text-align: left;
+  }
+  .brand { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text); text-decoration: none; font-weight: var(--weight-bold); font-size: var(--fs-title); }
+  h1 { margin: var(--space-4) 0 var(--space-2); font-size: var(--fs-display); line-height: 1.25; }
+  p { margin: 0; color: var(--text-2); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--hit); padding: 0 var(--space-4); border-radius: var(--r-ctl);
+    border: var(--rule) solid var(--line); text-decoration: none;
+    color: var(--text); font-size: var(--fs-ui); font-weight: var(--weight-medium);
+  }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: var(--weight-strong); }
+  .btn:focus-visible, .brand:focus-visible { outline: var(--focus-ring) solid var(--accent); outline-offset: var(--focus-ring); }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="/"><img src="/piin.svg" alt="" width="28" height="28" /><span>Piin</span></a>
+  <h1>404 · Page not found</h1>
+  <p>This page does not exist or has moved. / 页面不存在或已移动。</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="/">Home / 首页</a>
+    <a class="btn" href="/docs/">Docs / 文档</a>
+    <a class="btn" href="/demo/">Demo / 演示</a>
+  </div>
+</main>
+</body>
+</html>

@@ -102,6 +102,7 @@ const DOC_VIEWPORTS = [
 function checkStaticLinks() {
   const htmlFiles = [
     path.join(SITE_DIR, 'index.html'),
+    path.join(SITE_DIR, '404.html'),
     path.join(SITE_DIR, 'docs.html'),
     ...fs.readdirSync(path.join(SITE_DIR, 'docs'))
       .filter(f => f.endsWith('.html'))
@@ -117,7 +118,7 @@ function checkStaticLinks() {
       if (/^(https?:|mailto:|#|javascript:)/i.test(ref)) continue;
       const clean = ref.split('#')[0].split('?')[0];
       if (!clean) continue;
-      let target = path.resolve(dir, clean);
+      let target = clean.startsWith('/') ? path.join(SITE_DIR, clean.slice(1)) : path.resolve(dir, clean);
       if (fs.existsSync(target) && fs.statSync(target).isDirectory()) {
         target = path.join(target, 'index.html');
       }
