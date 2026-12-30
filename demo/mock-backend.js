@@ -837,6 +837,7 @@
       const out = {
         server_version: version,
         me_role: 'human',
+        my_perms: ['read', 'post', 'board', 'admin'],
         my_rooms: ['*'],
         rooms: listRoomSummaries(incArch)
       };

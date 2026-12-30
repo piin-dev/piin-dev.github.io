@@ -252,7 +252,7 @@ function insertImage(item, previous) {
   const field = $('msgInput').cloneNode(false);
   field.id = 'after-' + item.tempId;
   field.value = item.after;
-  field.placeholder = '';
+  field.placeholder = ' '; // :placeholder-shown tracks an empty insertion point.
   field.setAttribute('aria-label', (english ? 'Text after ' : '图片后的文字 ') + item.name);
   previous.after(box, field);
   autoGrowInput(field);
@@ -764,7 +764,10 @@ function applyMentionChoice(choice) {
 function wireComposer() {
   const editor = $('draftBody');
   editor.addEventListener('focusin', e => {
-    if (e.target.matches('textarea')) activePart = e.target;
+    if (e.target.matches('textarea')) {
+      activePart = e.target;
+      autoGrowInput(e.target);
+    }
   });
   editor.addEventListener('input', () => {
     autoGrowInput();

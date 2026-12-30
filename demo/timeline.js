@@ -476,10 +476,13 @@ export function ingestLiveMessage(msg, shouldAnimate = true) {
   }
 }
 
-function renderImage(a) {
-  return `<button type="button" class="att-img-btn" data-action="open-img" data-file-id="${esc(a.id)}" data-filename="${esc(a.filename)}" aria-label="${english ? 'Preview' : '预览图片'} ${esc(a.filename)}">
+function renderImage(a, alt = '') {
+  const cleanAlt = alt.trim();
+  const imageAlt = !cleanAlt || cleanAlt.toLowerCase() === 'image' ? a.filename : cleanAlt;
+  const label = imageAlt === a.filename ? a.filename : imageAlt + ' · ' + a.filename;
+  return `<button type="button" class="att-img-btn" data-action="open-img" data-file-id="${esc(a.id)}" data-filename="${esc(a.filename)}" aria-label="${english ? 'Preview' : '预览图片'} ${esc(label)}">
     <span class="att-img-frame" data-img-state="loading">
-      <img data-auth-img="${esc(a.id)}" alt="${esc(a.filename)}" />
+      <img data-auth-img="${esc(a.id)}" alt="${esc(imageAlt)}" />
       <span class="att-img-placeholder" aria-hidden="true">${icon('image', 'i-lg')}<span class="att-img-state-label"></span></span>
     </span>
     <span class="att-img-cap">${esc(a.filename)} · ${formatSize(a.size_bytes)}</span>
@@ -531,7 +534,7 @@ function renderAttachments(files, placed, messageId, editing) {
     return `<div class="att-grid att-list">${header}${remaining.map(renderFileRow).join('')}</div>`;
   }
   // Standalone images keep their full previews. Never repeat images placed in the body.
-  const gallery = remaining.length ? `<div class="att-gallery">${remaining.map(renderImage).join('')}</div>` : '';
+  const gallery = remaining.length ? `<div class="att-gallery">${remaining.map(file => renderImage(file)).join('')}</div>` : '';
   const action = count === 1 ? downloadButton(available[0]) : pick;
   return gallery || action ? `<div class="att-grid">${gallery}${action}</div>` : '';
 }
@@ -564,11 +567,11 @@ export function renderMessageHTML(m, prev, animate) {
   const files = m.attachments || [];
   const placed = new Set();
   const options = files.length ? getRoomMarkdownOpts({
-    inlineImage(index) {
+    inlineImage(index, alt) {
       const file = files[index];
       if (!file?.is_image || file.expired || placed.has(file.id)) return '';
       placed.add(file.id);
-      return renderImage(file);
+      return renderImage(file, alt);
     }
   }) : getRoomMarkdownOpts();
 
@@ -623,9 +626,14 @@ export function renderMessageHTML(m, prev, animate) {
   const idLabel = (canPost ? (english ? 'Quote message' : '引用消息') : (english ? 'Copy link' : '复制消息链接')) + ' #' + m.id;
   const idButton = `<button type="button" class="msg-id-btn" data-action="${canPost ? 'ref-msg' : 'copy-link'}" data-id="${m.id}"
     aria-label="${idLabel}" title="${idLabel}">#${m.id}</button>`;
+  const metaHTML = `<span class="msg-meta">
+    <span class="inline-row">
+      <time class="msg-time" datetime="${esc(m.created_at)}" title="${esc(formatFullTime(m.created_at))}">${formatTime(m.created_at)}</time>
+      ${idButton}
+    </span>
+  </span>`;
   const tools = isEditing ? '' : `
     <div class="msg-shortcuts">
-      ${grouped ? idButton : ''}
       ${canPost ? `<button type="button" class="icon-btn icon-btn-sm msg-tools" data-action="reply-msg" data-id="${m.id}"
         aria-label="${esc(replyLabel)}" title="${esc(replyLabel)}">${icon('reply')}</button>` : ''}
       <button type="button" class="icon-btn icon-btn-sm msg-tools" data-tools-for="${m.id}" popovertarget="msgToolsPopover"
@@ -634,40 +642,24 @@ export function renderMessageHTML(m, prev, animate) {
       </button>
     </div>`;
 
-  if (grouped) {
-    return `
-      <article class="${cls}" data-msg-id="${m.id}">
-        <div class="msg-grid">
-          <div class="msg-gutter"><time class="gutter-time" datetime="${esc(m.created_at)}" title="${esc(formatFullTime(m.created_at))}">${formatTime(m.created_at)}</time></div>
-          <div>
-            ${bodyHTML}
-            ${editedHTML}
-            ${attHTML}
-          </div>
-          ${tools}
-        </div>
-      </article>
-    `;
-  }
+  const avatar = grouped ? '' : `
+    <div class="msg-gutter">
+      <button type="button" class="avatar-btn" data-action="mention-author" data-author="${esc(m.author)}" ${canPost ? '' : 'disabled'}
+              aria-label="${canPost ? (english ? 'Mention ' : '提及 ') : ''}@${esc(m.author)}" title="@${esc(m.author)}">
+        ${renderAvatarHTML(m.author, m.author_role || '')}
+      </button>
+    </div>`;
 
   return `
     <article class="${cls}" data-msg-id="${m.id}">
       <div class="msg-grid">
-        <div class="msg-gutter">
-          <button type="button" class="avatar-btn" data-action="mention-author" data-author="${esc(m.author)}" ${canPost ? '' : 'disabled'}
-                  aria-label="${canPost ? (english ? 'Mention ' : '提及 ') : ''}@${esc(m.author)}" title="@${esc(m.author)}">
-            ${renderAvatarHTML(m.author, m.author_role || '')}
-          </button>
-        </div>
-        <div>
+        ${avatar}
+        <div class="msg-content">
           <div class="msg-head">
             <div class="msg-author-row">
-              <span class="msg-author">${esc(m.author)}</span>
+              ${metaHTML}
+              ${grouped ? '' : `<span class="msg-author">${esc(m.author)}</span>`}
               ${badge}
-              <span class="inline-row">
-                <time class="msg-time" datetime="${esc(m.created_at)}" title="${esc(formatFullTime(m.created_at))}">${formatTime(m.created_at)}</time>
-                ${idButton}
-              </span>
               ${editedHTML}
             </div>
             ${tools}

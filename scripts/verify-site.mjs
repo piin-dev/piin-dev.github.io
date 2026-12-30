@@ -624,7 +624,8 @@ try {
         const check = (ok, label) => { if (!ok) issues.push(label); };
         check(
           Math.abs(first.left - next.left) <= 1 &&
-          Math.abs(first.left - box(narrow ? '.drawing .avatar' : '.drawing .msg-author').left) <= 1,
+          Math.abs(first.left - box(narrow ? '.drawing .avatar' : '.drawing .msg-time').left) <= 1 &&
+          Math.abs(box('.drawing .msg-time').left - box('.drawing .grouped .msg-time').left) <= 1,
           'text origins'
         );
         if (touch) check(Math.abs(first.right - next.right) <= 1, 'follow-up width');
